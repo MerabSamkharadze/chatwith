@@ -111,6 +111,10 @@ placeholders and nothing is spent.
    pnpm dev
    ```
 
+   The web client listens on every network interface, so a phone on the same network opens it at
+   the Network address the command prints. The API has no sign-in yet and answers anyone who
+   reaches it, so do this only on a network you trust.
+
 ## Engine commands
 
 `pnpm engine` lists them. The model is Claude Opus 5.5 throughout.
