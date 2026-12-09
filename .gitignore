@@ -20,6 +20,11 @@ coverage/
 /corpus/*/manifest.json
 /corpus/*/texts/
 /corpus/**/raw/
+# The study's working files quote the corpus at length, so they stay out with it.
+# A build keeps what the app reads (build.json, profile.md, exemplars.json, card.json).
+/personas/*/builds/*/notes/
+/personas/*/builds/*/notes-batch.json
+/personas/*/builds/*/facets/
 /corpus/inbox/*
 !/corpus/inbox/.gitkeep
 

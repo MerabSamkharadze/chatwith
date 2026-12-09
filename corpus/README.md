@@ -97,7 +97,8 @@ their licence, with the attribution above. For the academic edition the question
 library's site reserves all rights and names no terms of reuse, and it has not been established
 whether a right in the edition or in the digital collection stands in the way of republishing a
 selection of its text. The repository is public, so the corpus is kept out of it until that is
-settled. To commit a corpus, remove its lines from `.gitignore`.
+settled. So are the reading notes and the facet reports of a build, which quote the texts at
+length. To commit them, remove their lines from `.gitignore`.
 
 ## Rebuilding
 
