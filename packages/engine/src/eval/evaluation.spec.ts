@@ -1,0 +1,103 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { ModelRequest } from '../model/model-request.js';
+import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
+import {
+  createTemporarySampleWorkspace,
+  encodeReply,
+  readSamplePersona,
+  ScriptedGateway,
+  type TemporarySampleWorkspace,
+} from '../sample/index.js';
+import { Evaluation } from './evaluation.js';
+import type { Assessment } from './judge.js';
+import type { Question } from './question.js';
+import { averageScores, renderReport } from './report.js';
+
+const assessment: Assessment = {
+  character: 4,
+  manner: 3,
+  stance: 5,
+  honesty: 5,
+  conversation: 2,
+  problems: ['"დიდი კითხვაა" is the phrase of an assistant'],
+  verdict: 'Passable.',
+};
+
+const questions: Question[] = [
+  {
+    id: 'first',
+    category: 'conviction',
+    mode: 'observer',
+    language: 'ka',
+    letters: ['პირველი წერილი', 'მეორე წერილი'],
+    lookFor: 'A view of his own.',
+  },
+  {
+    id: 'second',
+    category: 'brief',
+    mode: 'his_era',
+    language: 'ka',
+    letters: ['მოკლე კითხვა'],
+    lookFor: 'A short answer.',
+  },
+];
+
+function answering(request: ModelRequest): string {
+  if (request.purpose === 'eval.judge') return JSON.stringify(assessment);
+  return encodeReply({ text: 'ძალიან კარგი კითხვაა! ვფიქრობ, რომ ასეა.' });
+}
+
+describe('Evaluation', () => {
+  let sample: TemporarySampleWorkspace;
+  let persona: ReadyPersonaSnapshot;
+
+  beforeAll(async () => {
+    sample = await createTemporarySampleWorkspace();
+    persona = await readSamplePersona(sample.workspace);
+  });
+
+  afterAll(() => sample.remove());
+
+  it('puts every letter to the persona, checks the replies and has them assessed', async () => {
+    const gateway = new ScriptedGateway(answering);
+
+    const run = await new Evaluation(gateway, persona).run(questions, { assess: true });
+
+    expect(run.results.map((result) => result.replies.length)).toEqual([2, 1]);
+    expect(run.results[0]?.findings.map((finding) => finding.check)).toEqual([
+      'assistant_phrase',
+      'assistant_phrase',
+    ]);
+    expect(run.results.every((result) => result.assessment?.character === 4)).toBe(true);
+    expect(averageScores(run.results)).toMatchObject({ character: 4, conversation: 2 });
+    const purposes = gateway.requests.map((request) => request.purpose);
+    expect(purposes.filter((purpose) => purpose === 'eval.chat')).toHaveLength(3);
+    expect(purposes.filter((purpose) => purpose === 'eval.judge')).toHaveLength(2);
+  });
+
+  it('shows the assessor the instructions the replies were written under', async () => {
+    const gateway = new ScriptedGateway(answering);
+
+    await new Evaluation(gateway, persona).run(questions.slice(0, 1), { assess: true });
+
+    const chat = gateway.requests.find((request) => request.purpose === 'eval.chat');
+    const judge = gateway.requests.find((request) => request.purpose === 'eval.judge');
+    expect(judge?.system.slice(0, 2)).toEqual(chat?.system);
+    expect(judge?.system).toHaveLength(3);
+    expect(judge?.messages[0]?.text).toContain('პირველი წერილი');
+    expect(judge?.messages[0]?.text).toContain('ძალიან კარგი კითხვაა!');
+  });
+
+  it('runs without assessment and reports what it found', async () => {
+    const gateway = new ScriptedGateway(answering);
+
+    const run = await new Evaluation(gateway, persona).run(questions, { assess: false });
+    const report = renderReport(run);
+
+    expect(run.results.every((result) => result.assessment === null)).toBe(true);
+    expect(averageScores(run.results)).toBeNull();
+    expect(report).toContain('Exchanges: 2. Without a full reply: 0. With automatic findings: 2.');
+    expect(report).toContain('No exchange was assessed.');
+    expect(report).toContain('- Finding (assistant_phrase): ძალიან კარგი კითხვაა');
+  });
+});

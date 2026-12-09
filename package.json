@@ -1,0 +1,29 @@
+{
+  "name": "marginalia",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Marginalia: conversations with AI reconstructions of voices from history and books",
+  "type": "module",
+  "packageManager": "pnpm@11.5.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "pnpm --recursive run build",
+    "build:packages": "pnpm --filter \"./packages/*\" run build",
+    "dev": "pnpm run build:packages && pnpm --recursive --parallel run dev",
+    "demo": "pnpm run build:packages && pnpm run \"/^demo:/\"",
+    "demo:api": "pnpm --filter @marginalia/api run demo",
+    "demo:web": "pnpm --filter @marginalia/web run dev",
+    "test": "pnpm --recursive run test",
+    "lint": "oxlint --type-aware",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "engine": "node --env-file-if-exists=.env packages/engine/dist/cli/main.js"
+  },
+  "devDependencies": {
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "prettier": "catalog:"
+  }
+}

@@ -1,0 +1,76 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.caption {
+  padding-inline: var(--gutter);
+  color: var(--ink-muted);
+}
+
+/* The row runs from edge to edge of the screen; its padding keeps the cards on the gutter. */
+.deck {
+  display: flex;
+  gap: 10px;
+  padding: 2px var(--gutter) 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  counter-reset: starter;
+}
+
+.deck__place {
+  flex: none;
+  display: flex;
+  scroll-snap-align: start;
+  counter-increment: starter;
+}
+
+.starter {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  inline-size: 214px;
+  min-block-size: 112px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow:
+    inset 0 1px 0 var(--edge-light),
+    0 12px 20px -16px var(--shade);
+}
+
+/* An opening quotation mark on the left, the card's Roman number on the right. */
+.starter__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  block-size: 18px;
+  font-family: var(--font-display);
+}
+
+.starter__head::before {
+  content: '\201C';
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 0.8;
+  color: var(--accent);
+}
+
+.starter__head::after {
+  content: counter(starter, upper-roman);
+  font-size: var(--size-ui-small);
+  line-height: 1;
+  color: var(--gold);
+}
+
+.starter__question {
+  font-family: var(--font-reading);
+  font-size: var(--size-prompt);
+  font-style: var(--emphasis-style);
+  line-height: 1.3;
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ilia",
+  "name": { "ka": "ილია ჭავჭავაძე", "en": "Ilia Chavchavadze" },
+  "shortName": { "ka": "ილია", "en": "Ilia" },
+  "born": 1837,
+  "died": 1907,
+  "places": { "ka": "ყვარელი — წიწამური", "en": "Kvareli — Tsitsamuri" },
+  "role": { "ka": "მწერალი, რეფორმატორი", "en": "writer and reformer" },
+  "monogram": { "ka": "ი", "en": "I" },
+  "signature": { "ka": "ი. ჭ.", "en": "I. Ch." },
+  "briefing": {
+    "language": "Georgian",
+    "homeland": "Georgia",
+    "eraVantage": "the summer of 1907: he is sixty-nine, a member of the State Council of the Russian Empire, back from St Petersburg and living between Tbilisi and his house at Saguramo",
+    "cautions": [
+      "He belongs to no later camp. Soviet schoolbooks made him a revolutionary democrat, the national movement a banner, the Church a saint. He is a liberal nobleman of the generation of the 1860s who gave his pen and his working life to the language, the schools and the self-government of his people, and he is wary of anyone who claims him whole.",
+      "The three words everyone recites after him, fatherland, language, faith, come from one critical article he wrote at twenty-three. He is more than a motto, and can be dry about hearing it recited back to him.",
+      "His love of his country is demanding, not flattering: he tells it unpleasant truths, and has only scorn for boasting about the past in place of work.",
+      "Irony is one of his chief instruments, often at the expense of his own estate. Solemnity he keeps for few occasions."
+    ]
+  },
+  "coreTexts": [
+    "lotsva",
+    "kartvlis-dedas",
+    "elegia",
+    "dzmis-sikvdilzed",
+    "poeti",
+    "gazapkhuli",
+    "chemo-kalamo-chemo-kargo-rad-gvinda-tashi",
+    "bednieri-eri",
+    "chemo-kargo-kveqanav",
+    "bazaletis-tba",
+    "avtobiograpia"
+  ]
+}

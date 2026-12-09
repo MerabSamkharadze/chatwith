@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: var(--frame-width);
+  block-size: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--paper) url('/design/paper.webp') center / cover;
+  box-shadow: 0 0 48px -24px var(--shade-ink);
+}

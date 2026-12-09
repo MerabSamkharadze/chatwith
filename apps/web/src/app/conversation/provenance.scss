@@ -1,0 +1,102 @@
+$note-line: 20px;
+$note-inset: 8px;
+/* The ruling of the note: a line under the title, then one further down the page. */
+$ruling: rgb(62 90 122 / 0.16);
+$ruling-offset: $note-inset + $note-line - 1px;
+$ruling-period: 48px;
+
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dotted rule that sets the provenance off from the letter above it. */
+:host::before {
+  content: '';
+  margin-inline: 12px;
+  border-block-start: 1px dotted var(--line);
+}
+
+.line {
+  --icon-size: 14px;
+  --icon-stroke: 1.8;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  color: var(--ink-muted);
+  font-size: var(--size-ui-caption);
+  font-weight: 500;
+}
+
+.line--opens {
+  min-block-size: var(--hit);
+}
+
+.line--plain {
+  padding-block: 8px 10px;
+}
+
+.line__mark {
+  color: var(--accent);
+}
+
+.line__words {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.line__chevron {
+  --icon-size: 11px;
+  --icon-stroke: 2.4;
+
+  transition: transform var(--motion-quick) ease;
+}
+
+.line[aria-expanded='true'] .line__chevron {
+  transform: rotate(180deg);
+}
+
+.note {
+  margin: 0 10px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--sheet-bright);
+  box-shadow: 0 8px 14px -12px var(--shade);
+}
+
+.note__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: $note-inset 12px 7px;
+  border-block-end: 1px solid var(--accent-bright);
+  color: var(--ink-muted);
+}
+
+.note__period {
+  font-variant-numeric: oldstyle-nums;
+}
+
+.note__page {
+  padding: $note-inset 12px 12px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 $ruling-offset,
+    $ruling $ruling-offset ($ruling-offset + 1px),
+    transparent ($ruling-offset + 1px) $ruling-period
+  );
+  line-height: $note-line;
+}
+
+.note__title {
+  font-family: var(--font-reading);
+  font-size: var(--size-fact);
+  font-weight: 500;
+}
+
+.note__remark {
+  font-size: var(--size-ui-note);
+  color: var(--ink-soft);
+}

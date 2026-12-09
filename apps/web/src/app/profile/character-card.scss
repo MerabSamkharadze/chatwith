@@ -1,0 +1,64 @@
+.card {
+  border: 1px solid var(--line-soft);
+  border-block-start: 3px double var(--accent);
+  border-radius: 4px;
+  background: var(--sheet-veil);
+  box-shadow: 0 12px 22px -18px var(--shade);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 42px;
+  padding: 6px 14px;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--line-faint);
+}
+
+.row__name {
+  flex: none;
+  inline-size: 72px;
+  color: var(--ink-muted);
+}
+
+.row__value {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-reading);
+  font-size: var(--size-fact);
+  line-height: 1.35;
+}
+
+.depth {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.depth__gauge {
+  display: flex;
+  gap: 2px;
+}
+
+.depth__bar {
+  inline-size: 12px;
+  block-size: 4px;
+  border-radius: 1px;
+  background: var(--line-soft);
+}
+
+.depth__bar--filled {
+  background: var(--accent);
+}
+
+.depth__name {
+  font-family: var(--font-ui);
+  font-size: var(--size-ui-fine);
+  color: var(--ink-muted);
+}

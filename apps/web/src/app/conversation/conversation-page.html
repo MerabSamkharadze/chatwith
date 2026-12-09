@@ -1,0 +1,62 @@
+@let text = locale.text();
+@let state = store.session();
+
+@if (state.status === 'loaded') {
+  @let persona = state.value.persona;
+  @let messages = state.value.conversation.messages;
+  @let exchange = store.exchange();
+
+  <app-conversation-header
+    [persona]="persona"
+    [mode]="state.value.conversation.mode"
+    [writing]="store.replying()"
+    [messageCount]="messages.length"
+  />
+  <app-disclaimer />
+
+  <main class="transcript" [appFollowEnd]="pages">
+    <div #pages class="pages">
+      @for (message of messages; track message.id; let opening = $first) {
+        @if (message.role === 'user') {
+          <p class="question">{{ message.text }}</p>
+        } @else {
+          <app-letter [text]="message.text" [signature]="locale.pick(persona.signature)">
+            @if (!opening) {
+              <app-provenance [source]="message.source" />
+            }
+          </app-letter>
+        }
+      }
+
+      @if (exchange) {
+        <p class="question">{{ exchange.question }}</p>
+      }
+      <div class="in-flight" aria-live="polite">
+        @if (exchange && exchange.status === 'waiting') {
+          <app-waiting-line [lines]="persona.card.waitingLines" [startAt]="messages.length" />
+        } @else if (exchange && exchange.status === 'streaming') {
+          <app-letter [text]="exchange.draft" />
+        }
+      </div>
+      @if (exchange && exchange.status === 'failed') {
+        <app-failure-notice [reason]="exchange.reason" (resend)="store.resend()" />
+      }
+    </div>
+  </main>
+
+  @if (store.followUps().length > 0) {
+    <app-follow-ups [questions]="store.followUps()" (ask)="store.send($event)" />
+  }
+  <app-composer [replying]="store.replying()" (send)="store.send($event)" />
+} @else {
+  <header class="top-bar">
+    <app-archive-link />
+  </header>
+  @if (state.status === 'loading') {
+    <p class="screen-note" role="status">{{ text.loading }}</p>
+  } @else if (state.status === 'missing') {
+    <p class="screen-note" role="alert">{{ text.conversationMissing }}</p>
+  } @else {
+    <p class="screen-note" role="alert">{{ text.loadFailed }}</p>
+  }
+}

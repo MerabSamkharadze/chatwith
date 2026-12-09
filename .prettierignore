@@ -1,0 +1,16 @@
+# Build output and dependencies
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+pnpm-lock.yaml
+
+# Source material and persona data are content, not code
+/corpus/
+/personas/
+/eval/
+/data/
+
+# Design export kept beside the project
+/*.html

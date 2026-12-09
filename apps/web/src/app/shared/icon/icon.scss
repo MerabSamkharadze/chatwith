@@ -1,0 +1,16 @@
+:host {
+  flex: none;
+  display: inline-flex;
+  inline-size: var(--icon-size, 1em);
+  block-size: var(--icon-size, 1em);
+}
+
+svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke, 1.7);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

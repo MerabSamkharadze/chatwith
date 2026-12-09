@@ -1,0 +1,15 @@
+<div class="switch" role="group" [attr.aria-label]="text().languageSwitch">
+  @for (language of languages; track language) {
+    <button
+      type="button"
+      class="option"
+      [class.option--on]="language === interfaceLanguage.language()"
+      [attr.aria-pressed]="language === interfaceLanguage.language()"
+      [attr.aria-label]="names[language].full"
+      [attr.lang]="language"
+      (click)="interfaceLanguage.choose(language)"
+    >
+      {{ names[language].short }}
+    </button>
+  }
+</div>

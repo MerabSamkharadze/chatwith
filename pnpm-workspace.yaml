@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Native build steps of the Angular toolchain that are allowed to run on install.
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+
+# One version of each shared tool across the workspace.
+catalog:
+  '@types/node': ^22.19.0
+  oxlint: ^1.97.0
+  oxlint-tsgolint: ^7.0.2009
+  prettier: ^3.10.2
+  typescript: ^6.0.3
+  vitest: ^4.1.12
+  zod: ^4.6.7

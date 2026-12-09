@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# Secrets: the Claude API key lives in .env and must never be committed
+.env
+.env.*
+!.env.example
+
+# Runtime data: conversations, usage ledger, evaluation runs
+/data/
+
+# Source material. A corpus is built by scripts/fetch-corpus.mjs; its texts and
+# manifest stay out of the repository until it is settled that they may be
+# republished (see corpus/README.md). The downloads behind them can be fetched again.
+/corpus/*/manifest.json
+/corpus/*/texts/
+/corpus/**/raw/
+/corpus/inbox/*
+!/corpus/inbox/.gitkeep
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# The pnpm workspace file and lockfile belong to this repository, even on a
+# machine whose global ignore file excludes them.
+!pnpm-lock.yaml
+!pnpm-workspace.yaml

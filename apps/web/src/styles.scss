@@ -1,0 +1,247 @@
+/* Design tokens and the few rules every screen shares. Components build on these names. */
+
+:root {
+  /* Paper */
+  --paper: #efe6d6;
+  --paper-veil: rgb(239 230 214 / 0.9);
+  --sheet: #f8f2e7;
+  --sheet-veil: rgb(248 242 231 / 0.9);
+  --sheet-wash: rgb(248 242 231 / 0.68);
+  --sheet-bright: #fcf8f0;
+  --field: #fbf7ef;
+  --bar: rgb(244 237 224 / 0.94);
+  --backdrop: color-mix(in srgb, var(--paper) 88%, var(--ink));
+
+  /* Ink */
+  --ink: #221d18;
+  --ink-raised: #2a231d;
+  --ink-soft: #3a322a;
+  --ink-muted: #5f5446;
+  --ink-faint: #8a7f6e;
+  --on-ink: #f4ecdd;
+  --on-ink-bright: #f6efe2;
+  --on-ink-soft: #e9dfcc;
+  --on-ink-muted: #cdbfa8;
+
+  /* Accents */
+  --accent: #a23b22;
+  --accent-deep: #8e3119;
+  --accent-bright: #c0563a;
+  --accent-soft: #d9a08c;
+  --gold: #9c7a3c;
+  --seal: radial-gradient(circle at 34% 30%, #cf6a47 0%, #a23b22 48%, #7a2814 100%);
+  --seal-rim: rgb(255 228 200 / 0.16);
+  --on-seal: #f6e7d6;
+
+  /* Rules and borders */
+  --line: #cdbfa8;
+  --line-soft: #d6c8af;
+  --line-faint: #e3d8c5;
+  --line-pill: #bfb29c;
+  --line-dashed: #b7a27a;
+  --disabled: #cbbda6;
+
+  /* Shadows */
+  --shade: rgb(60 40 20 / 0.65);
+  --shade-ink: rgb(34 29 24 / 0.88);
+  --edge-light: rgb(255 255 255 / 0.7);
+
+  /* Type families */
+  --font-display: 'Cormorant Garamond', 'Noto Serif Georgian', Georgia, serif;
+  --font-reading: 'EB Garamond', 'Noto Serif Georgian', Georgia, serif;
+  --font-ui: Inter, 'Noto Sans Georgian', system-ui, sans-serif;
+
+  /* Interface sizes, the same in every script */
+  --size-ui: 15px;
+  --size-ui-small: 13px;
+  --size-ui-note: 12.5px;
+  --size-ui-caption: 12px;
+  --size-ui-fine: 11px;
+  /* Below 16px iOS zooms the page when the field takes focus. */
+  --size-input: 16px;
+
+  /* Layout */
+  --frame-width: 390px;
+  --gutter: 20px;
+  --hit: 44px;
+  --bar-height: 56px;
+  --radius-letter: 3px 16px 16px;
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-slide: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --motion-quick: 200ms;
+  --motion-shift: 320ms;
+  --motion-slide: 420ms;
+  --motion-turn: 1400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-shift: 0ms;
+    --motion-slide: 0ms;
+    --motion-turn: 0ms;
+  }
+}
+
+/*
+ * Sizes that follow the script: Georgian letterforms run larger and heavier than the Latin
+ * faces, so the same role is set smaller and lighter in Georgian. An element with its own
+ * `lang` (the conversation screen) switches the whole set for its subtree.
+ */
+:root,
+[lang='ka'] {
+  --label-size: 11px;
+  --label-tracking: 0.02em;
+  --label-case: none;
+  --emphasis-style: normal;
+  --display-weight: 400;
+  --row-name-weight: 500;
+
+  --size-name: 29px;
+  --size-title: 26px;
+  --size-card-name: 20px;
+  --size-row-name: 16px;
+  --size-bar-name: 17px;
+  --size-back: 15px;
+
+  --size-letter: 15.5px;
+  --size-essence: 15px;
+  --size-prompt: 15px;
+  --size-fact: 14.5px;
+  --size-chip: 14px;
+  --size-meta: 13.5px;
+  --size-aside: 13px;
+}
+
+[lang='en'] {
+  --label-size: 9.5px;
+  --label-tracking: 0.12em;
+  --label-case: uppercase;
+  --emphasis-style: italic;
+  --display-weight: 600;
+  --row-name-weight: 600;
+
+  --size-name: 34px;
+  --size-title: 32px;
+  --size-card-name: 24px;
+  --size-row-name: 19px;
+  --size-bar-name: 21px;
+  --size-back: 19px;
+
+  --size-letter: 17.5px;
+  --size-essence: 17.5px;
+  --size-prompt: 17px;
+  --size-fact: 16px;
+  --size-chip: 16px;
+  --size-meta: 15px;
+  --size-aside: 14.5px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  block-size: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-block-size: 100%;
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--size-ui);
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Small tracked caption: section names, the stamp, kickers. */
+.label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+}
+
+/* The lozenge that separates facts and closes the wordmark. */
+.diamond {
+  flex: none;
+  inline-size: var(--diamond-size, 4px);
+  block-size: var(--diamond-size, 4px);
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+/* Bar at the top of a screen: the way back on one side, the language switch on the other. */
+.top-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--bar-height);
+  padding: 4px 8px 0 4px;
+}
+
+/* Quiet line a screen shows instead of its content: loading, nothing found, failure. */
+.screen-note {
+  margin: 24px var(--gutter);
+  text-align: center;
+  font-family: var(--font-reading);
+  font-size: var(--size-essence);
+  font-style: var(--emphasis-style);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

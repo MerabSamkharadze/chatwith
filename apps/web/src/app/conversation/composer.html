@@ -1,0 +1,27 @@
+@if (atLimit()) {
+  <p class="limit" role="status">{{ text().lengthLimit(maxLength) }}</p>
+}
+<form class="row" (submit)="submit($event)">
+  <button type="button" class="voice" disabled [attr.aria-label]="text().voiceInput">
+    <app-icon name="microphone" />
+    <span class="voice__soon">{{ text().soon }}</span>
+  </button>
+  <label class="field">
+    <app-icon class="field__mark" name="quill" />
+    <textarea
+      #field
+      class="field__input"
+      name="message"
+      rows="1"
+      [attr.maxlength]="maxLength"
+      [attr.aria-label]="text().messageField"
+      [placeholder]="text().messageField"
+      [value]="draft()"
+      (input)="draft.set(field.value)"
+      (keydown)="sendOnEnter($event)"
+    ></textarea>
+  </label>
+  <button type="submit" class="send" [disabled]="!sendable()" [attr.aria-label]="text().send">
+    <app-icon name="arrow-up" />
+  </button>
+</form>

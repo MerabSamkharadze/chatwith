@@ -1,0 +1,9 @@
+<button type="button" class="notice" [attr.aria-expanded]="expanded()" (click)="toggle()">
+  <span class="notice__seal">
+    <span>{{ text().disclaimer }}</span>
+    <app-icon class="notice__chevron" name="chevron-down" />
+  </span>
+</button>
+@if (expanded()) {
+  <p class="more">{{ text().disclaimerMore }}</p>
+}

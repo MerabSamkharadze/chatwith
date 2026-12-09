@@ -1,0 +1,130 @@
+.voice {
+  display: flex;
+
+  --icon-size: 16px;
+  --icon-stroke: 1.8;
+}
+
+.voice__words {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.voice__name {
+  font-family: var(--font-display);
+}
+
+.voice__facts {
+  font-size: var(--size-ui-caption);
+  line-height: 1.35;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* A persona that can be talked to: the dark card with the engraved ring fading into a corner. */
+.voice--ready {
+  /* The ring is larger than the corner it sits in and hangs over the card's edge. */
+  --ornament-size: 190px;
+  --ornament-overhang: 54px;
+  --ornament-rise: 46px;
+  --veil: color-mix(in srgb, var(--ink) 84%, transparent);
+
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    url('/design/medallion.svg') right calc(-1 * var(--ornament-overhang)) top
+      calc(-1 * var(--ornament-rise)) / var(--ornament-size) no-repeat,
+    var(--ink);
+  box-shadow: 0 18px 30px -22px var(--shade-ink);
+  color: var(--on-ink);
+
+  .voice__medallion {
+    --medallion-size: 66px;
+    --medallion-monogram-size: 20px;
+
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .voice__words {
+    gap: 3px;
+  }
+
+  .voice__name {
+    font-size: var(--size-card-name);
+    font-weight: var(--display-weight);
+    line-height: 1.15;
+    color: var(--on-ink-bright);
+  }
+
+  .voice__facts {
+    color: var(--on-ink-muted);
+  }
+}
+
+.voice__essence {
+  margin-block-start: 4px;
+  font-family: var(--font-reading);
+  font-size: var(--size-meta);
+  font-style: var(--emphasis-style);
+  line-height: 1.4;
+  color: var(--on-ink-soft);
+}
+
+.voice__action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 8px;
+  font-size: var(--size-ui-small);
+  font-weight: 600;
+}
+
+/* A persona still in preparation: a row on the paper. */
+.voice--preparing {
+  align-items: center;
+  gap: 12px;
+  min-block-size: 66px;
+  padding: 10px 2px;
+  border-block-end: 1px dotted var(--line);
+
+  .voice__medallion {
+    --medallion-size: 46px;
+    --medallion-monogram-size: 17px;
+  }
+
+  .voice__words {
+    gap: 2px;
+  }
+
+  .voice__name {
+    font-size: var(--size-row-name);
+    font-weight: var(--row-name-weight);
+    line-height: 1.2;
+  }
+
+  .voice__facts {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-muted);
+  }
+}
+
+.voice__chip {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px dashed var(--line-pill);
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.voice__chevron {
+  color: var(--accent);
+}
