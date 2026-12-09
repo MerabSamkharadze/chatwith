@@ -32,6 +32,13 @@ $ruling-period: 48px;
 
 .line--opens {
   min-block-size: var(--hit);
+  transition: color var(--motion-quick) ease;
+}
+
+@media (hover: hover) {
+  .line--opens:hover {
+    color: var(--ink);
+  }
 }
 
 .line--plain {

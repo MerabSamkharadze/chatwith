@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -18,6 +19,7 @@ import { LOADING, loadFailure, toLoadState } from '../core/api/load-state';
 import { PersonasApi } from '../core/api/personas-api';
 import { Locale } from '../core/i18n/locale';
 import { lifespanOf } from '../core/lifespan';
+import { PageTitle } from '../core/page-title';
 import { conversationLink } from '../links';
 import { ArchiveLink } from '../shared/archive-link/archive-link';
 import { Icon } from '../shared/icon/icon';
@@ -28,7 +30,10 @@ import { ModeToggle } from './mode-toggle';
 import { PersonaHead } from './persona-head';
 import { StarterDeck } from './starter-deck';
 
-/** A persona's profile, and the place a conversation with it is opened or taken up again from. */
+/**
+ * A persona's profile, and the place a conversation with it is opened or taken up again from.
+ * Someone who has written before finds their conversations right under the head, before the card.
+ */
 @Component({
   selector: 'app-profile-page',
   imports: [
@@ -93,6 +98,14 @@ export class ProfilePage {
   protected readonly startFailed = signal(false);
   protected readonly deleting = signal(false);
   protected readonly deleteFailed = signal(false);
+
+  constructor() {
+    const pageTitle = inject(PageTitle);
+    effect(() => {
+      const state = this.persona();
+      pageTitle.show(state.status === 'loaded' ? this.locale.pick(state.value.name) : undefined);
+    });
+  }
 
   /**
    * Opens a conversation in the chosen mode and the interface language. A starter question,

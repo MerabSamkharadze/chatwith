@@ -6,8 +6,14 @@
     @let open = asking() === row.id;
     <li class="conversation" (keydown.escape)="open && keep(trigger)">
       <a class="conversation__link" [routerLink]="row.link">
-        <span class="conversation__opening" [id]="row.openingId">{{ row.opening }}</span>
-        <span class="conversation__facts">{{ row.facts }}</span>
+        <span class="conversation__opening" [id]="row.openingId" [attr.lang]="row.language">
+          {{ row.opening }}
+        </span>
+        <span class="conversation__facts">
+          @for (fact of row.facts; track $index) {
+            <span class="conversation__fact">{{ fact }}</span>
+          }
+        </span>
       </a>
       <button
         #trigger

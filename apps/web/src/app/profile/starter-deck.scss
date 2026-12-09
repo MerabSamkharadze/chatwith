@@ -1,4 +1,5 @@
 :host {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -9,12 +10,17 @@
   color: var(--ink-muted);
 }
 
-/* The row runs from edge to edge of the screen; its padding keeps the cards on the gutter. */
+/*
+ * On a phone the cards are a row to swipe through: the row runs from edge to edge of the
+ * screen, and its padding keeps the cards on the gutter. Where there is room, they are laid out
+ * two by two instead, all in view.
+ */
 .deck {
   display: flex;
   gap: 10px;
   padding: 2px var(--gutter) 12px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
@@ -42,6 +48,30 @@
   box-shadow:
     inset 0 1px 0 var(--edge-light),
     0 12px 20px -16px var(--shade);
+  transition:
+    border-color var(--motion-quick) ease,
+    box-shadow var(--motion-quick) ease;
+}
+
+@container (min-inline-size: 34rem) {
+  .deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .starter {
+    inline-size: 100%;
+  }
+}
+
+@media (hover: hover) {
+  .starter:not(:disabled):hover {
+    border-color: var(--line-dashed);
+    box-shadow:
+      inset 0 1px 0 var(--edge-light),
+      0 14px 22px -14px var(--shade);
+  }
 }
 
 /* An opening quotation mark on the left, the card's Roman number on the right. */
@@ -73,4 +103,5 @@
   font-size: var(--size-prompt);
   font-style: var(--emphasis-style);
   line-height: 1.3;
+  text-wrap: pretty;
 }

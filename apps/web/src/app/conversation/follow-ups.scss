@@ -1,39 +1,55 @@
+/*
+ * The suggestions follow the latest letter, on the side the person writes from: each is drawn
+ * as the outline of a message, the shape it takes once it is sent.
+ */
 :host {
-  flex: none;
+  align-self: flex-end;
+  max-inline-size: 85%;
 }
 
-.row {
+.list {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
-  padding: 6px 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.row__place {
-  flex: none;
+.list__place {
   display: flex;
+  max-inline-size: 100%;
 }
 
-.chip {
+.suggestion {
   --icon-size: 14px;
   --icon-stroke: 1.8;
 
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  max-inline-size: 252px;
   min-block-size: var(--hit);
-  padding: 7px 14px 7px 10px;
+  padding: 10px 14px 10px 11px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--sheet-veil);
+  border-radius: 16px 16px 4px;
+  background: var(--sheet-wash);
   font-family: var(--font-reading);
   font-size: var(--size-chip);
   font-style: var(--emphasis-style);
-  line-height: 1.3;
+  line-height: 1.35;
+  text-wrap: pretty;
+  transition:
+    border-color var(--motion-quick) ease,
+    background-color var(--motion-quick) ease;
 }
 
-.chip__mark {
+@media (hover: hover) {
+  .suggestion:hover {
+    border-color: var(--line-dashed);
+    background: var(--sheet);
+  }
+}
+
+/* As tall as one line of the question, so that it stands beside the first. */
+.suggestion__mark {
+  block-size: 1lh;
   color: var(--accent);
 }

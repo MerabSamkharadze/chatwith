@@ -45,11 +45,14 @@ export class ConversationList {
       link: conversationLink(conversation.personaId, conversation.id),
       opening: conversation.firstMessage,
       openingId: `conversation-opening-${conversation.id}`,
+      /** The language the conversation is held in, which its opening line is written in. */
+      language: conversation.language,
+      /** When, in which mode and how long: each kept whole when the line wraps. */
       facts: [
         this.locale.dateTime(conversation.lastMessageAt),
         text.modes[conversation.mode].status(this.lifespan()),
         text.messageCount(conversation.messageCount),
-      ].join(' · '),
+      ],
     }));
   });
 

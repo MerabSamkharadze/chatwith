@@ -10,10 +10,23 @@
   @let person = state.value;
   @let chosen = mode();
 
-  <main class="body">
+  <main class="body scroll-area arrive">
     <app-persona-head class="inset" [persona]="person" [turned]="chosen?.mode === 'observer'" />
 
     @if (person.status === 'ready') {
+      @let past = earlier();
+      @if (past.status === 'loaded' && past.value.length > 0) {
+        <app-conversation-list
+          class="inset"
+          [conversations]="past.value"
+          [lifespan]="lifespan()"
+          [deleting]="deleting()"
+          (delete)="deleteConversation($event)"
+        />
+        @if (deleteFailed()) {
+          <p class="failure inset" role="alert">{{ text.deleteFailed }}</p>
+        }
+      }
       <app-character-card class="inset" [card]="person.card" />
       @if (chosen) {
         @if (modes().length > 1) {
@@ -29,19 +42,6 @@
           [disabled]="starting()"
           (ask)="start($event)"
         />
-      }
-      @let past = earlier();
-      @if (past.status === 'loaded' && past.value.length > 0) {
-        <app-conversation-list
-          class="inset"
-          [conversations]="past.value"
-          [lifespan]="lifespan()"
-          [deleting]="deleting()"
-          (delete)="deleteConversation($event)"
-        />
-        @if (deleteFailed()) {
-          <p class="failure inset" role="alert">{{ text.deleteFailed }}</p>
-        }
       }
     } @else {
       <div class="preparing">
@@ -67,7 +67,7 @@
     </footer>
   }
 } @else if (state.status === 'loading') {
-  <p class="screen-note" role="status">{{ text.loading }}</p>
+  <p class="screen-note screen-note--loading" role="status">{{ text.loading }}</p>
 } @else if (state.status === 'missing') {
   <p class="screen-note" role="alert">{{ text.personaMissing }}</p>
 } @else {

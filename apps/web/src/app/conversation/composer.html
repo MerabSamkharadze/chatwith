@@ -2,10 +2,6 @@
   <p class="limit" role="status">{{ text().lengthLimit(maxLength) }}</p>
 }
 <form class="row" (submit)="submit($event)">
-  <button type="button" class="voice" disabled [attr.aria-label]="text().voiceInput">
-    <app-icon name="microphone" />
-    <span class="voice__soon">{{ text().soon }}</span>
-  </button>
   <label class="field">
     <app-icon class="field__mark" name="quill" />
     <textarea
@@ -13,6 +9,7 @@
       class="field__input"
       name="message"
       rows="1"
+      enterkeyhint="send"
       [attr.maxlength]="maxLength"
       [attr.aria-label]="text().messageField"
       [placeholder]="text().messageField"

@@ -28,6 +28,12 @@
   font-weight: 700;
 }
 
+@media (hover: hover) {
+  .option:not(.option--on):hover {
+    color: var(--ink);
+  }
+}
+
 .option--on::after {
   opacity: 1;
 }

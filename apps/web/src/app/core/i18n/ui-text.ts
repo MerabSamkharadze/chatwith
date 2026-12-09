@@ -98,8 +98,6 @@ export interface UiText {
   messageField: string;
   lengthLimit: (characters: number) => string;
   send: string;
-  voiceInput: string;
-  soon: string;
   failures: Record<ChatFailureReason, string>;
   resend: string;
 }
@@ -179,8 +177,6 @@ export const UI_TEXT: Record<Language, UiText> = {
     messageField: 'დაწერეთ შეტყობინება…',
     lengthLimit: (characters) => `მაქსიმუმ ${characters} სიმბოლო`,
     send: 'გაგზავნა',
-    voiceInput: 'ხმოვანი შეტყობინება — მალე',
-    soon: 'მალე',
     failures: {
       declined: 'ამ კითხვას პასუხი ვერ გაეცა. სცადეთ სხვაგვარად დასვათ.',
       incomplete: 'პასუხი შუა გზაზე გაწყდა. გაგზავნეთ თავიდან.',
@@ -264,8 +260,6 @@ export const UI_TEXT: Record<Language, UiText> = {
     messageField: 'Write a message…',
     lengthLimit: (characters) => `At most ${characters} characters`,
     send: 'Send',
-    voiceInput: 'Voice messages — coming soon',
-    soon: 'Soon',
     failures: {
       declined: 'This question could not be answered. Try asking it another way.',
       incomplete: 'The reply was cut off before it was finished. Send it again.',

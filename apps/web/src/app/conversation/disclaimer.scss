@@ -26,6 +26,13 @@
   color: var(--accent-deep);
   font-size: var(--size-ui-fine);
   font-weight: 600;
+  transition: background-color var(--motion-quick) ease;
+}
+
+@media (hover: hover) {
+  .notice:hover .notice__seal {
+    background: var(--sheet-bright);
+  }
 }
 
 .notice__chevron {

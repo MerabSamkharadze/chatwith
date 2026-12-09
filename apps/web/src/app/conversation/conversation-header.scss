@@ -1,13 +1,15 @@
 $turn-per-message: 40deg;
 $pulse: 1400ms;
+$bar-height: 66px;
 
+/* It keeps clear of a status bar that lies over the page. */
 :host {
   flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
-  block-size: 66px;
-  padding-inline: 6px;
+  block-size: calc(#{$bar-height} + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 6px 0;
   border-block-end: 1px solid var(--line-soft);
   background: var(--bar);
   box-shadow: 0 10px 18px -16px var(--shade);
@@ -22,6 +24,13 @@ $pulse: 1400ms;
   inline-size: var(--hit);
   block-size: var(--hit);
   border-radius: 50%;
+  transition: background-color var(--motion-quick) ease;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    background: var(--line-faint);
+  }
 }
 
 app-medallion {

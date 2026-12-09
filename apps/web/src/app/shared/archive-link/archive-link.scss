@@ -8,6 +8,13 @@
   font-size: var(--size-back);
   font-style: var(--emphasis-style);
   font-weight: 600;
+  transition: color var(--motion-quick) ease;
 
   --icon-size: 20px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--accent-deep);
+  }
 }

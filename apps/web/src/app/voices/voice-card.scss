@@ -66,7 +66,12 @@
   }
 }
 
+/* The card gives the opening of the essence; the profile it leads to gives the whole. */
 .voice__essence {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
   margin-block-start: 4px;
   font-family: var(--font-reading);
   font-size: var(--size-meta);
@@ -127,4 +132,15 @@
 
 .voice__chevron {
   color: var(--accent);
+}
+
+/* Pointed at, a persona shows that it opens: the mark that leads on steps forward. */
+.voice__onward {
+  transition: transform var(--motion-quick) var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .voice:hover .voice__onward {
+    transform: translateX(3px);
+  }
 }

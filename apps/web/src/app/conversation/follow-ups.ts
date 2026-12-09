@@ -8,11 +8,11 @@ import { Icon } from '../shared/icon/icon';
   selector: 'app-follow-ups',
   imports: [Icon],
   template: `
-    <ul class="row" role="list" [attr.aria-label]="text().followUps">
+    <ul class="list" role="list" [attr.aria-label]="text().followUps">
       @for (question of questions(); track $index) {
-        <li class="row__place">
-          <button type="button" class="chip" (click)="ask.emit(question)">
-            <app-icon class="chip__mark" name="reply" />
+        <li class="list__place">
+          <button type="button" class="suggestion" (click)="ask.emit(question)">
+            <app-icon class="suggestion__mark" name="reply" />
             <span>{{ question }}</span>
           </button>
         </li>

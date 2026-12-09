@@ -10,14 +10,12 @@ $between-messages: 16px;
 .transcript {
   flex: 1;
   min-block-size: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
 }
 
 .pages {
   display: flex;
   flex-direction: column;
-  padding: 8px 14px 14px;
+  padding: var(--scroll-fade) 14px 14px;
 }
 
 .pages > * + * {

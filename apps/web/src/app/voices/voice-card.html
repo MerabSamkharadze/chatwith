@@ -19,12 +19,12 @@
       <span class="voice__essence">{{ locale.pick(voice.card.essence) }}</span>
       <span class="voice__action">
         <span>{{ locale.text().openProfile }}</span>
-        <app-icon name="arrow-right" />
+        <app-icon class="voice__onward" name="arrow-right" />
       </span>
     }
   </span>
   @if (voice.status === 'preparing') {
     <span class="voice__chip">{{ locale.text().preparing }}</span>
-    <app-icon class="voice__chevron" name="chevron-right" />
+    <app-icon class="voice__onward voice__chevron" name="chevron-right" />
   }
 </a>

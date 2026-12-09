@@ -10,8 +10,9 @@ import {
 
 import { InterfaceLanguage } from '../core/i18n/interface-language';
 import { Locale } from '../core/i18n/locale';
+import { PageTitle } from '../core/page-title';
 import { ArchiveLink } from '../shared/archive-link/archive-link';
-import { FollowEnd } from '../shared/follow-end';
+import { FollowEnd, KeepInView } from '../shared/follow-end';
 import { Composer } from './composer';
 import { ConversationHeader } from './conversation-header';
 import { ConversationStore } from './conversation-store';
@@ -51,6 +52,7 @@ function conversationLocale(): Locale {
     FailureNotice,
     FollowEnd,
     FollowUps,
+    KeepInView,
     Letter,
     Provenance,
     WaitingLine,
@@ -74,6 +76,14 @@ export class ConversationPage {
       const personaId = this.personaId();
       const conversationId = this.conversationId();
       untracked(() => this.store.open(personaId, conversationId, handoff.take(conversationId)));
+    });
+
+    const pageTitle = inject(PageTitle);
+    effect(() => {
+      const session = this.store.session();
+      pageTitle.show(
+        session.status === 'loaded' ? this.locale.pick(session.value.persona.name) : undefined,
+      );
     });
   }
 }

@@ -70,13 +70,18 @@ app-medallion {
   color: var(--ink-muted);
 }
 
+/*
+ * The essence runs to a paragraph, too long to read centred: under the centred title it is set
+ * as running text, on the same edges as the sections below it.
+ */
 .essence {
-  max-inline-size: 318px;
-  margin-block-start: 10px;
+  align-self: stretch;
+  margin-block-start: 14px;
+  text-align: start;
   font-family: var(--font-reading);
   font-size: var(--size-essence);
   font-style: var(--emphasis-style);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--ink-soft);
-  text-wrap: balance;
+  text-wrap: pretty;
 }

@@ -12,20 +12,32 @@
 }
 
 .body {
-  display: flow-root;
   padding: 14px 16px 4px;
   font-family: var(--font-reading);
   font-size: var(--size-letter);
   line-height: 1.6;
+}
+
+/*
+ * Paragraphs are set apart by a measured space rather than the whole blank line they were
+ * written with. Each holds its own floats, so a drop cap never reaches into the next one.
+ */
+.paragraph {
+  display: flow-root;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.paragraph + .paragraph {
+  margin-block-start: 0.75em;
 }
 
 /*
  * The initial of a letter in Latin script is a drop cap. Georgian has no capitals and its
  * letters differ in height, so a Georgian letter opens plainly, as it does in the design.
  */
-.body:lang(en)::first-letter {
+.body:lang(en) .paragraph:first-child::first-letter {
   float: left;
   margin: 5px 8px 0 0;
   font-family: var(--font-display);

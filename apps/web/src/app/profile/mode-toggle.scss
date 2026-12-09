@@ -36,6 +36,8 @@
 .option {
   --timeline: var(--ink-soft);
   --hint: var(--ink-muted);
+  /* Width of the line of time and of the marks on it. */
+  --stroke: 1.5px;
 
   display: flex;
   flex-direction: column;
@@ -50,6 +52,12 @@
   --hint: var(--on-ink-muted);
 
   color: var(--on-ink);
+}
+
+@media (hover: hover) {
+  .option:not(.option--on):hover {
+    color: var(--accent-deep);
+  }
 }
 
 .option__title {
@@ -68,8 +76,6 @@
 
 /* A line of time above each title: its stretch, then the mark it ends in. */
 .timeline {
-  --stroke: 1.5px;
-
   display: flex;
   align-items: center;
   inline-size: 100%;

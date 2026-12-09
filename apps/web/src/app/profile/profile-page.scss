@@ -15,9 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-block: 2px 12px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  padding-block: var(--scroll-fade) 12px;
 }
 
 .body > * {
@@ -64,12 +62,13 @@
   color: var(--ink-muted);
 }
 
+/* It stays clear of a home indicator that lies over the foot of the page. */
 .footer {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px var(--gutter) 18px;
+  padding: 10px var(--gutter) max(18px, env(safe-area-inset-bottom));
   border-block-start: 1px solid var(--line-soft);
   background: var(--paper-veil);
 }
@@ -100,6 +99,18 @@
   box-shadow: 0 14px 24px -16px var(--shade-ink);
   color: var(--on-ink);
   font-weight: 600;
+  transition: background-color var(--motion-quick) ease;
+}
+
+@media (hover: hover) {
+  .start:not(:disabled):hover {
+    background: var(--ink-soft);
+  }
+}
+
+/* While the conversation is being opened, the button rests dimmed. */
+.start:disabled {
+  opacity: var(--pressed);
 }
 
 .start__seal {

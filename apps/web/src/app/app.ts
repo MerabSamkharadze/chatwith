@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-/** The phone-width sheet of paper every screen is laid on. */
+/** The sheet of paper every screen is laid on: a phone's whole width, a reading width beyond. */
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],

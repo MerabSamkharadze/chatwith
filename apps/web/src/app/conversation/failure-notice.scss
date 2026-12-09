@@ -21,3 +21,10 @@
   font-size: var(--size-ui-small);
   font-weight: 600;
 }
+
+@media (hover: hover) {
+  .again:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

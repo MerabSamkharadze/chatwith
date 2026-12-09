@@ -1,5 +1,11 @@
 /* Design tokens and the few rules every screen shares. Components build on these names. */
 
+/*
+ * Widest the sheet of paper grows: phones of every width are covered edge to edge, a wider
+ * screen gets a sheet of a reading width.
+ */
+$frame-width: 640px;
+
 :root {
   /* Paper */
   --paper: #efe6d6;
@@ -61,11 +67,14 @@
   --size-input: 16px;
 
   /* Layout */
-  --frame-width: 390px;
+  --frame-width: #{$frame-width};
   --gutter: 20px;
   --hit: 44px;
   --bar-height: 56px;
+  --scroll-fade: 12px;
   --radius-letter: 3px 16px 16px;
+  /* What a pressed control keeps of itself, the way a touch dims it. */
+  --pressed: 0.62;
 
   /* Motion */
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -74,6 +83,8 @@
   --motion-shift: 320ms;
   --motion-slide: 420ms;
   --motion-turn: 1400ms;
+  /* How long a load goes unshown: a wait, not a motion, so it stays when motion is reduced. */
+  --loading-delay: 300ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,6 +150,26 @@
   --size-aside: 14.5px;
 }
 
+/* A screen that holds the whole sheet is read from further away: the reading text grows a step. */
+@media (min-width: $frame-width) {
+  :root,
+  [lang='ka'] {
+    --size-letter: 16.5px;
+    --size-essence: 16px;
+    --size-prompt: 16px;
+    --size-fact: 15.5px;
+    --size-chip: 15px;
+  }
+
+  [lang='en'] {
+    --size-letter: 18.5px;
+    --size-essence: 18.5px;
+    --size-prompt: 18px;
+    --size-fact: 17px;
+    --size-chip: 17px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -148,6 +179,12 @@
 html {
   block-size: 100%;
   text-size-adjust: 100%;
+  /* Inherited by every scrolling area; the areas that scroll down the page show it thin. */
+  scrollbar-color: var(--line-pill) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
 }
 
 body {
@@ -194,6 +231,17 @@ button:disabled {
   cursor: default;
 }
 
+/* A touch shows on the control itself, as a dimming, in place of the browser's grey flash. */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:active,
+button:active:not(:disabled) {
+  opacity: var(--pressed);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -216,14 +264,29 @@ button:disabled {
   transform: rotate(45deg);
 }
 
-/* Bar at the top of a screen: the way back on one side, the language switch on the other. */
+/*
+ * Bar at the top of a screen: the way back on one side, the language switch on the other. It
+ * keeps clear of a status bar that lies over the page.
+ */
 .top-bar {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  block-size: var(--bar-height);
-  padding: 4px 8px 0 4px;
+  block-size: calc(var(--bar-height) + env(safe-area-inset-top));
+  padding: calc(4px + env(safe-area-inset-top)) 8px 0 4px;
+}
+
+/*
+ * A column that scrolls under a bar: what is scrolled up fades into the paper under the bar
+ * instead of being cut off by it. The column starts its content below the fade. A pull past its
+ * top stays in the column, so that it never reloads the page and cuts off a reply in flight.
+ */
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(transparent, black var(--scroll-fade));
 }
 
 /* Quiet line a screen shows instead of its content: loading, nothing found, failure. */
@@ -235,6 +298,23 @@ button:disabled {
   font-style: var(--emphasis-style);
   line-height: 1.5;
   color: var(--ink-muted);
+}
+
+/* Loading is announced at once but shown only if it lasts, so that a quick load does not flash. */
+.screen-note--loading {
+  animation: arrive var(--motion-shift) ease var(--loading-delay) backwards;
+}
+
+/* Content that has just come in settles into place instead of appearing at a stroke. */
+.arrive {
+  animation: arrive var(--motion-shift) var(--ease-settle);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .visually-hidden {
