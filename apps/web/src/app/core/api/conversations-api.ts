@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import type {
   ChatStreamEvent,
   Conversation,
+  ConversationSummary,
   CreateConversationRequest,
+  ListConversationsQuery,
   SendMessageRequest,
 } from '@marginalia/contract';
 import type { Observable } from 'rxjs';
@@ -26,6 +28,11 @@ export class ConversationsApi {
 
   find(conversationId: string): Observable<Conversation> {
     return this.http.get<Conversation>(conversationUrl(conversationId));
+  }
+
+  /** The conversations the person has written in, the latest first. */
+  list(query: ListConversationsQuery): Observable<ConversationSummary[]> {
+    return this.http.get<ConversationSummary[]>(CONVERSATIONS_URL, { params: { ...query } });
   }
 
   /**

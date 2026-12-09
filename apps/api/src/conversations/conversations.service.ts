@@ -2,6 +2,7 @@ import { ConflictException, Inject, Injectable, Logger, NotFoundException } from
 import type {
   ChatStreamEvent,
   Conversation,
+  ConversationSummary,
   CreateConversationRequest,
 } from '@marginalia/contract';
 import {
@@ -35,6 +36,14 @@ export class ConversationsService {
 
   async get(conversationId: string): Promise<Conversation> {
     return (await this.#record(conversationId)).conversation;
+  }
+
+  /** The conversations with a persona that the person has written in, the latest first. */
+  async list(personaId: string): Promise<ConversationSummary[]> {
+    const records = await this.store.list(personaId);
+    return records
+      .flatMap((record) => summaryOf(record.conversation) ?? [])
+      .toSorted((a, b) => Date.parse(b.lastMessageAt) - Date.parse(a.lastMessageAt));
   }
 
   /**
@@ -93,4 +102,21 @@ export class ConversationsService {
     if (!isReady(persona)) throw new ConflictException(`${personaId} is still being prepared`);
     return persona;
   }
+}
+
+/** How a conversation is listed; `null` while the person has not written in it. */
+function summaryOf(conversation: Conversation): ConversationSummary | null {
+  const { id, personaId, mode, language, messages } = conversation;
+  const sent = messages.filter((message) => message.role === 'user');
+  const [first] = sent;
+  if (first === undefined) return null;
+  return {
+    id,
+    personaId,
+    mode,
+    language,
+    firstMessage: first.text,
+    messageCount: sent.length,
+    lastMessageAt: (messages.at(-1) ?? first).createdAt,
+  };
 }

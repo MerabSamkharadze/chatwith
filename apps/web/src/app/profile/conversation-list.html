@@ -1,0 +1,14 @@
+<span class="label caption">{{ locale.text().conversationsLabel }}</span>
+<ol role="list">
+  @for (row of rows(); track row.id) {
+    <li>
+      <a class="conversation" [routerLink]="row.link">
+        <span class="conversation__words">
+          <span class="conversation__opening">{{ row.opening }}</span>
+          <span class="conversation__facts">{{ row.facts }}</span>
+        </span>
+        <app-icon class="conversation__chevron" name="chevron-right" />
+      </a>
+    </li>
+  }
+</ol>

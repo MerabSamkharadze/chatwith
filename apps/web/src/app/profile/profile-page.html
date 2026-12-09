@@ -30,6 +30,10 @@
           (ask)="start($event)"
         />
       }
+      @let past = earlier();
+      @if (past.status === 'loaded' && past.value.length > 0) {
+        <app-conversation-list class="inset" [conversations]="past.value" [lifespan]="lifespan()" />
+      }
     } @else {
       <div class="preparing">
         <app-icon class="preparing__icon" name="hourglass" />

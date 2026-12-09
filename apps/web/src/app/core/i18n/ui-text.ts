@@ -15,6 +15,33 @@ export const LANGUAGE_NAMES: Record<Language, { short: string; full: string }> =
   en: { short: 'EN', full: 'English' },
 };
 
+/**
+ * Names of the months in Georgian, January first. Browsers do not all carry Georgian dates
+ * (Chrome falls back to English), so Georgian dates are written from these.
+ */
+const GEORGIAN_MONTHS = [
+  'იანვარი',
+  'თებერვალი',
+  'მარტი',
+  'აპრილი',
+  'მაისი',
+  'ივნისი',
+  'ივლისი',
+  'აგვისტო',
+  'სექტემბერი',
+  'ოქტომბერი',
+  'ნოემბერი',
+  'დეკემბერი',
+] as const;
+
+/** An English date with its time, e.g. "December 9 at 9:33 PM". */
+const ENGLISH_DATE_TIME: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+};
+
 /** How a conversation mode is named; `lifespan` is the persona's years, e.g. "1837–1907". */
 interface ModeText {
   title: string;
@@ -29,6 +56,8 @@ export interface UiText {
   languageSwitch: string;
   loading: string;
   loadFailed: string;
+  /** A moment in local time: day, month and time, with the year when `withYear` is set. */
+  dateTime: (moment: Date, withYear: boolean) => string;
 
   archive: string;
   voicesTitle: string;
@@ -45,6 +74,8 @@ export interface UiText {
   modeLabel: string;
   modes: Record<ConversationMode, ModeText>;
   startersLabel: string;
+  conversationsLabel: string;
+  messageCount: (count: number) => string;
   start: string;
   startFailed: string;
   preparingNote: string;
@@ -73,6 +104,11 @@ export const UI_TEXT: Record<Language, UiText> = {
     languageSwitch: 'ენა',
     loading: 'იტვირთება…',
     loadFailed: 'ვერ ჩაიტვირთა. შეამოწმეთ კავშირი და განაახლეთ გვერდი.',
+    dateTime: (moment, withYear) => {
+      const year = withYear ? ` ${moment.getFullYear()}` : '';
+      const minutes = String(moment.getMinutes()).padStart(2, '0');
+      return `${moment.getDate()} ${GEORGIAN_MONTHS[moment.getMonth()]}${year}, ${moment.getHours()}:${minutes}`;
+    },
 
     archive: 'არქივი',
     voicesTitle: 'ვისთან ისაუბრებთ?',
@@ -104,6 +140,8 @@ export const UI_TEXT: Record<Language, UiText> = {
       },
     },
     startersLabel: 'დაიწყეთ კითხვით',
+    conversationsLabel: 'თქვენი საუბრები',
+    messageCount: (count) => `${count} წერილი`,
     start: 'საუბრის დაწყება',
     startFailed: 'საუბრის დაწყება ვერ მოხერხდა. სცადეთ თავიდან.',
     preparingNote: 'ჯერ წყაროებიდან იკრიბება. შემოწმების შემდეგ გაიხსნება.',
@@ -146,6 +184,11 @@ export const UI_TEXT: Record<Language, UiText> = {
     languageSwitch: 'Language',
     loading: 'Loading…',
     loadFailed: 'Could not load. Check your connection and refresh the page.',
+    dateTime: (moment, withYear) =>
+      new Intl.DateTimeFormat(
+        'en',
+        withYear ? { ...ENGLISH_DATE_TIME, year: 'numeric' } : ENGLISH_DATE_TIME,
+      ).format(moment),
 
     archive: 'Archive',
     voicesTitle: 'Who will you talk to?',
@@ -177,6 +220,8 @@ export const UI_TEXT: Record<Language, UiText> = {
       },
     },
     startersLabel: 'Try asking',
+    conversationsLabel: 'Your conversations',
+    messageCount: (count) => (count === 1 ? '1 letter' : `${count} letters`),
     start: 'Begin the conversation',
     startFailed: 'The conversation could not be started. Please try again.',
     preparingNote: 'Still being assembled from its sources. It opens once it has been checked.',

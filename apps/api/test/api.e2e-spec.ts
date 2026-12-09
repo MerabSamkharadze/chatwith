@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import {
   type ChatStreamEvent,
   type Conversation,
+  type ConversationSummary,
   MAX_USER_MESSAGE_LENGTH,
   type Persona,
 } from '@marginalia/contract';
@@ -242,6 +243,56 @@ describe('API', () => {
       const stored = await (await api.get(`/conversations/${opened.id}`)).json();
       expect(stored).toEqual(opened);
     });
+  });
+});
+
+describe('API listing conversations', () => {
+  let api: RunningApi;
+
+  beforeAll(async () => {
+    api = await startApi();
+  });
+
+  afterAll(() => api.close());
+
+  async function write(conversationId: string, text: string): Promise<void> {
+    const response = await api.post(`/conversations/${conversationId}/messages`, { text });
+    expect((await readEvents(response)).at(-1)).toMatchObject({ type: 'completed' });
+  }
+
+  it('lists the conversations written in, the latest first', async () => {
+    const earlier = await api.openConversation();
+    const later = await api.openConversation();
+    // A conversation nobody has written in is left out.
+    await api.openConversation();
+    await write(earlier.id, 'პირველი');
+    await write(later.id, 'მეორე');
+    await write(earlier.id, 'მესამე');
+
+    const response = await api.get(`/conversations?personaId=${SAMPLE_PERSONA_ID}`);
+
+    expect(response.status).toBe(200);
+    const summaries = (await response.json()) as ConversationSummary[];
+    expect(summaries.map((summary) => summary.id)).toEqual([earlier.id, later.id]);
+    const stored = (await (await api.get(`/conversations/${earlier.id}`)).json()) as Conversation;
+    expect(summaries[0]).toEqual({
+      id: earlier.id,
+      personaId: SAMPLE_PERSONA_ID,
+      mode: 'observer',
+      language: 'ka',
+      firstMessage: 'პირველი',
+      messageCount: 2,
+      lastMessageAt: stored.messages.at(-1)?.createdAt,
+    });
+  });
+
+  it('answers 400 without a persona, and an empty list for a persona with no conversations', async () => {
+    const unnamed = await api.get('/conversations');
+    const unknown = await api.get('/conversations?personaId=nobody');
+
+    expect(unnamed.status).toBe(400);
+    expect(unknown.status).toBe(200);
+    expect(await unknown.json()).toEqual([]);
   });
 });
 

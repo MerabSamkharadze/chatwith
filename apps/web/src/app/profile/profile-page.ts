@@ -15,14 +15,24 @@ import { ArchiveLink } from '../shared/archive-link/archive-link';
 import { Icon } from '../shared/icon/icon';
 import { LanguageSwitch } from '../shared/language-switch/language-switch';
 import { CharacterCard } from './character-card';
+import { ConversationList } from './conversation-list';
 import { ModeToggle } from './mode-toggle';
 import { PersonaHead } from './persona-head';
 import { StarterDeck } from './starter-deck';
 
-/** A persona's profile, and the place a conversation with it is opened from. */
+/** A persona's profile, and the place a conversation with it is opened or taken up again from. */
 @Component({
   selector: 'app-profile-page',
-  imports: [ArchiveLink, CharacterCard, Icon, LanguageSwitch, ModeToggle, PersonaHead, StarterDeck],
+  imports: [
+    ArchiveLink,
+    CharacterCard,
+    ConversationList,
+    Icon,
+    LanguageSwitch,
+    ModeToggle,
+    PersonaHead,
+    StarterDeck,
+  ],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +49,14 @@ export class ProfilePage {
   protected readonly persona = toSignal(
     toObservable(this.personaId).pipe(
       switchMap((personaId) => this.personas.find(personaId).pipe(toLoadState())),
+    ),
+    { initialValue: LOADING },
+  );
+
+  /** The conversations with this persona the person has written in, the latest first. */
+  protected readonly earlier = toSignal(
+    toObservable(this.personaId).pipe(
+      switchMap((personaId) => this.conversations.list({ personaId }).pipe(toLoadState())),
     ),
     { initialValue: LOADING },
   );

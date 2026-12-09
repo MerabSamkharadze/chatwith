@@ -17,6 +17,12 @@ export class Locale {
   pick(value: LocalizedText): string {
     return value[this.language()];
   }
+
+  /** A moment, given as an ISO timestamp, in local time; the year is named when it is not this one. */
+  dateTime(timestamp: string): string {
+    const moment = new Date(timestamp);
+    return this.text().dateTime(moment, moment.getFullYear() !== new Date().getFullYear());
+  }
 }
 
 export function provideInterfaceLocale(): Provider {

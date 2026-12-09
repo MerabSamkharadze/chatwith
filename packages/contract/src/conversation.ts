@@ -71,6 +71,25 @@ export interface Conversation {
   messages: ChatMessage[];
 }
 
+/** What a client asks for to list conversations. */
+export interface ListConversationsQuery {
+  personaId: string;
+}
+
+/** A conversation as a list shows it. Only conversations the person has written in are listed. */
+export interface ConversationSummary {
+  id: string;
+  personaId: string;
+  mode: ConversationMode;
+  language: Language;
+  /** The person's first message. */
+  firstMessage: string;
+  /** How many messages the person has sent. */
+  messageCount: number;
+  /** When the last message of the conversation was written. */
+  lastMessageAt: string;
+}
+
 export const CHAT_FAILURE_REASONS = [
   /** The model declined to answer. */
   'declined',

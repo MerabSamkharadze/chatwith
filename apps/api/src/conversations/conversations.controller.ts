@@ -1,12 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
 import type {
   ChatStreamEvent,
   Conversation,
+  ConversationSummary,
   CreateConversationRequest,
+  ListConversationsQuery,
   SendMessageRequest,
 } from '@marginalia/contract';
 import {
   createConversationRequestSchema,
+  listConversationsQuerySchema,
   sendMessageRequestSchema,
 } from '@marginalia/contract/requests';
 import { z } from 'zod';
@@ -23,6 +26,14 @@ export class ConversationsController {
     @Body({ schema: createConversationRequestSchema }) request: CreateConversationRequest,
   ): Promise<Conversation> {
     return this.conversations.open(request);
+  }
+
+  /** The conversations with a persona that the person has written in, the latest first. */
+  @Get()
+  list(
+    @Query({ schema: listConversationsQuerySchema }) query: ListConversationsQuery,
+  ): Promise<ConversationSummary[]> {
+    return this.conversations.list(query.personaId);
   }
 
   @Get(':conversationId')

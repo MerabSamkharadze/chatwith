@@ -6,6 +6,8 @@ export const CONVERSATION_STORE = Symbol('ConversationStore');
 /** Keeps conversations between requests. */
 export interface ConversationStore {
   find(conversationId: string): Promise<ConversationRecord | undefined>;
+  /** The conversations held with a persona, in no particular order. */
+  list(personaId: string): Promise<ConversationRecord[]>;
   /** Stores a new conversation, or replaces the stored one with the same id. */
   save(record: ConversationRecord): Promise<void>;
 }

@@ -1,0 +1,52 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caption {
+  color: var(--ink-muted);
+}
+
+/* Each conversation is a row on the paper, ruled off from the next. */
+.conversation {
+  --icon-size: 16px;
+  --icon-stroke: 1.8;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-block-end: 1px dotted var(--line);
+}
+
+.conversation__words {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* The person's first message is the line a conversation is known by; a long one is cut short. */
+.conversation__opening {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-reading);
+  font-size: var(--size-prompt);
+  font-style: var(--emphasis-style);
+  line-height: 1.3;
+}
+
+.conversation__facts {
+  font-size: var(--size-ui-caption);
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.conversation__chevron {
+  flex: none;
+  color: var(--accent);
+}

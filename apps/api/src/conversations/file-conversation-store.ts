@@ -1,7 +1,9 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ConversationRecord } from '@marginalia/engine';
 import type { ConversationStore } from './conversation-store.js';
+
+const FILE_EXTENSION = '.json';
 
 /**
  * Keeps each conversation as a JSON file in one folder. The files are written
@@ -12,11 +14,27 @@ export class FileConversationStore implements ConversationStore {
 
   async find(conversationId: string): Promise<ConversationRecord | undefined> {
     try {
-      return JSON.parse(await readFile(this.#fileOf(conversationId), 'utf8')) as ConversationRecord;
+      return await this.#read(this.#fileOf(conversationId));
     } catch (error) {
-      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return undefined;
+      if (isMissing(error)) return undefined;
       throw error;
     }
+  }
+
+  async list(personaId: string): Promise<ConversationRecord[]> {
+    let files: string[];
+    try {
+      files = await readdir(this.dir);
+    } catch (error) {
+      if (isMissing(error)) return [];
+      throw error;
+    }
+    const records = await Promise.all(
+      files
+        .filter((file) => file.endsWith(FILE_EXTENSION))
+        .map((file) => this.#read(join(this.dir, file))),
+    );
+    return records.filter((record) => record.conversation.personaId === personaId);
   }
 
   async save(record: ConversationRecord): Promise<void> {
@@ -24,7 +42,16 @@ export class FileConversationStore implements ConversationStore {
     await writeFile(this.#fileOf(record.conversation.id), JSON.stringify(record), 'utf8');
   }
 
-  #fileOf(conversationId: string): string {
-    return join(this.dir, `${conversationId}.json`);
+  async #read(file: string): Promise<ConversationRecord> {
+    return JSON.parse(await readFile(file, 'utf8')) as ConversationRecord;
   }
+
+  #fileOf(conversationId: string): string {
+    return join(this.dir, `${conversationId}${FILE_EXTENSION}`);
+  }
+}
+
+/** Whether a file system call failed because the file or folder does not exist. */
+function isMissing(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT';
 }
