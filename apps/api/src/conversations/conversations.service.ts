@@ -18,8 +18,11 @@ import { eventStream } from './event-stream.js';
 @Injectable()
 export class ConversationsService {
   readonly #logger = new Logger(ConversationsService.name);
-  /** Conversations whose persona is writing a reply at the moment. */
-  readonly #replying = new Set<string>();
+  /**
+   * Conversations being changed at the moment: a reply is being written in them, or they are
+   * being deleted.
+   */
+  readonly #changing = new Set<string>();
 
   constructor(
     private readonly personas: PersonaLibrary,
@@ -51,16 +54,40 @@ export class ConversationsService {
    * is kept only once the reply is whole, and dropped if the reader leaves.
    */
   async reply(conversationId: string, text: string): Promise<ReadableStream<ChatStreamEvent>> {
-    const record = await this.#record(conversationId);
-    const persona = await this.#readyPersona(record.conversation.personaId);
-    if (this.#replying.has(conversationId)) {
-      throw new ConflictException('A reply to this conversation is already being written');
+    const release = this.#claim(conversationId);
+    try {
+      const record = await this.#record(conversationId);
+      const persona = await this.#readyPersona(record.conversation.personaId);
+      return eventStream((signal) => this.#turn(persona, record, text, signal), release);
+    } catch (error) {
+      release();
+      throw error;
     }
-    this.#replying.add(conversationId);
-    return eventStream(
-      (signal) => this.#turn(persona, record, text, signal),
-      () => this.#replying.delete(conversationId),
-    );
+  }
+
+  /** Deletes a conversation for good; not while a reply is being written in it. */
+  async delete(conversationId: string): Promise<void> {
+    const release = this.#claim(conversationId);
+    try {
+      if (!(await this.store.delete(conversationId))) {
+        throw new NotFoundException(`Unknown conversation: ${conversationId}`);
+      }
+    } finally {
+      release();
+    }
+  }
+
+  /**
+   * Takes hold of a conversation for one change, a reply or its deletion, and gives back the
+   * function that lets go of it. A conversation takes one change at a time, so that a reply
+   * finished after a deletion cannot bring the conversation back.
+   */
+  #claim(conversationId: string): () => void {
+    if (this.#changing.has(conversationId)) {
+      throw new ConflictException('This conversation is in the middle of another change');
+    }
+    this.#changing.add(conversationId);
+    return () => this.#changing.delete(conversationId);
   }
 
   async *#turn(

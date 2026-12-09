@@ -35,6 +35,11 @@ export class ConversationsApi {
     return this.http.get<ConversationSummary[]>(CONVERSATIONS_URL, { params: { ...query } });
   }
 
+  /** Deletes a conversation for good. */
+  delete(conversationId: string): Observable<void> {
+    return this.http.delete<void>(conversationUrl(conversationId));
+  }
+
   /**
    * Sends a message and yields the reply as it is written. The run closes with `completed` or
    * `failed`: a request the server turns down or the network drops ends as `unavailable`.

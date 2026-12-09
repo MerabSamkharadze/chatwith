@@ -76,6 +76,11 @@ export interface UiText {
   startersLabel: string;
   conversationsLabel: string;
   messageCount: (count: number) => string;
+  deleteConversation: string;
+  deleteQuestion: string;
+  deleteCancel: string;
+  deleteConfirm: string;
+  deleteFailed: string;
   start: string;
   startFailed: string;
   preparingNote: string;
@@ -142,6 +147,11 @@ export const UI_TEXT: Record<Language, UiText> = {
     startersLabel: 'დაიწყეთ კითხვით',
     conversationsLabel: 'თქვენი საუბრები',
     messageCount: (count) => `${count} წერილი`,
+    deleteConversation: 'საუბრის წაშლა',
+    deleteQuestion: 'წაიშალოს სამუდამოდ?',
+    deleteCancel: 'გაუქმება',
+    deleteConfirm: 'წაშლა',
+    deleteFailed: 'საუბარი ვერ წაიშალა. სცადეთ თავიდან.',
     start: 'საუბრის დაწყება',
     startFailed: 'საუბრის დაწყება ვერ მოხერხდა. სცადეთ თავიდან.',
     preparingNote: 'ჯერ წყაროებიდან იკრიბება. შემოწმების შემდეგ გაიხსნება.',
@@ -222,6 +232,11 @@ export const UI_TEXT: Record<Language, UiText> = {
     startersLabel: 'Try asking',
     conversationsLabel: 'Your conversations',
     messageCount: (count) => (count === 1 ? '1 letter' : `${count} letters`),
+    deleteConversation: 'Delete conversation',
+    deleteQuestion: 'Delete it for good?',
+    deleteCancel: 'Cancel',
+    deleteConfirm: 'Delete',
+    deleteFailed: 'The conversation could not be deleted. Please try again.',
     start: 'Begin the conversation',
     startFailed: 'The conversation could not be started. Please try again.',
     preparingNote: 'Still being assembled from its sources. It opens once it has been checked.',

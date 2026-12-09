@@ -8,24 +8,23 @@
   color: var(--ink-muted);
 }
 
-/* Each conversation is a row on the paper, ruled off from the next. */
+/*
+ * Each conversation is a row on the paper, ruled off from the next: the way back into it, and
+ * beside it the button that deletes it. The question asked before deleting opens under the row.
+ */
 .conversation {
-  --icon-size: 16px;
-  --icon-stroke: 1.8;
-
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 2px;
+  column-gap: 8px;
   border-block-end: 1px dotted var(--line);
 }
 
-.conversation__words {
-  flex: 1;
-  min-inline-size: 0;
+.conversation__link {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  padding: 10px 2px;
 }
 
 /* The person's first message is the line a conversation is known by; a long one is cut short. */
@@ -46,7 +45,50 @@
   color: var(--ink-muted);
 }
 
-.conversation__chevron {
-  flex: none;
-  color: var(--accent);
+/* Faint until it is pointed at or its question is open, so that the rows read first. */
+.conversation__delete {
+  --icon-size: 16px;
+  --icon-stroke: 1.8;
+
+  display: grid;
+  place-items: center;
+  inline-size: var(--hit);
+  block-size: var(--hit);
+  color: var(--ink-faint);
+  transition: color var(--motion-quick) ease;
+}
+
+.conversation__delete:hover,
+.conversation__delete[aria-expanded='true'] {
+  color: var(--accent-deep);
+}
+
+.confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: 2px;
+}
+
+.confirm__question {
+  flex: 1;
+  font-size: var(--size-ui-small);
+  color: var(--ink-soft);
+}
+
+.confirm__choice {
+  min-block-size: var(--hit);
+  padding-inline: 10px;
+  font-size: var(--size-ui-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.confirm__choice--delete {
+  color: var(--accent-deep);
+}
+
+.confirm__choice:disabled {
+  color: var(--disabled);
 }

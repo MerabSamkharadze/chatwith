@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ConversationRecord } from '@marginalia/engine';
 import type { ConversationStore } from './conversation-store.js';
@@ -40,6 +40,16 @@ export class FileConversationStore implements ConversationStore {
   async save(record: ConversationRecord): Promise<void> {
     await mkdir(this.dir, { recursive: true });
     await writeFile(this.#fileOf(record.conversation.id), JSON.stringify(record), 'utf8');
+  }
+
+  async delete(conversationId: string): Promise<boolean> {
+    try {
+      await unlink(this.#fileOf(conversationId));
+      return true;
+    } catch (error) {
+      if (isMissing(error)) return false;
+      throw error;
+    }
   }
 
   async #read(file: string): Promise<ConversationRecord> {

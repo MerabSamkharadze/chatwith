@@ -23,6 +23,7 @@ const ICON_PATHS = {
     'M17.5 15H9',
   ],
   reply: ['M5 4v7a3 3 0 0 0 3 3h11', 'M15 10l4 4-4 4'],
+  trash: ['M4 7h16', 'M9 7V4.5h6V7', 'M6 7l1 13h10l1-13', 'M10 11v5.5', 'M14 11v5.5'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

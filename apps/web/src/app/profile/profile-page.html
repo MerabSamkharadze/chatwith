@@ -32,7 +32,16 @@
       }
       @let past = earlier();
       @if (past.status === 'loaded' && past.value.length > 0) {
-        <app-conversation-list class="inset" [conversations]="past.value" [lifespan]="lifespan()" />
+        <app-conversation-list
+          class="inset"
+          [conversations]="past.value"
+          [lifespan]="lifespan()"
+          [deleting]="deleting()"
+          (delete)="deleteConversation($event)"
+        />
+        @if (deleteFailed()) {
+          <p class="failure inset" role="alert">{{ text.deleteFailed }}</p>
+        }
       }
     } @else {
       <div class="preparing">
@@ -48,7 +57,7 @@
   @if (chosen) {
     <footer class="footer">
       @if (startFailed()) {
-        <p class="footer__failure" role="alert">{{ text.startFailed }}</p>
+        <p class="failure footer__failure" role="alert">{{ text.startFailed }}</p>
       }
       <button type="button" class="start" [disabled]="starting()" (click)="start(null)">
         <span class="start__seal" aria-hidden="true">{{ locale.pick(person.monogram) }}</span>

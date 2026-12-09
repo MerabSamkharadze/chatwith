@@ -74,11 +74,15 @@
   background: var(--paper-veil);
 }
 
-.footer__failure {
-  text-align: center;
+/* A request that did not go through, said where it was made. */
+.failure {
   font-size: var(--size-ui-note);
   line-height: 1.45;
   color: var(--accent-deep);
+}
+
+.footer__failure {
+  text-align: center;
 }
 
 .start {

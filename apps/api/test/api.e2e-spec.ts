@@ -40,7 +40,10 @@ interface RunningApi {
   script(next: ReplyScript): void;
   get(path: string): Promise<Response>;
   post(path: string, body: unknown, signal?: AbortSignal): Promise<Response>;
+  delete(path: string): Promise<Response>;
   openConversation(): Promise<Conversation>;
+  /** Sends a letter and waits until the reply to it is kept. */
+  write(conversationId: string, text: string): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -72,6 +75,7 @@ async function startApi(
     },
     get: (path) => fetch(base + path),
     post,
+    delete: (path) => fetch(base + path, { method: 'DELETE' }),
     openConversation: async () => {
       const response = await post('/conversations', {
         personaId: SAMPLE_PERSONA_ID,
@@ -79,6 +83,10 @@ async function startApi(
         language: 'ka',
       });
       return (await response.json()) as Conversation;
+    },
+    write: async (conversationId, text) => {
+      const response = await post(`/conversations/${conversationId}/messages`, { text });
+      expect((await readEvents(response)).at(-1)).toMatchObject({ type: 'completed' });
     },
     close: async () => {
       await app.close();
@@ -255,19 +263,14 @@ describe('API listing conversations', () => {
 
   afterAll(() => api.close());
 
-  async function write(conversationId: string, text: string): Promise<void> {
-    const response = await api.post(`/conversations/${conversationId}/messages`, { text });
-    expect((await readEvents(response)).at(-1)).toMatchObject({ type: 'completed' });
-  }
-
   it('lists the conversations written in, the latest first', async () => {
     const earlier = await api.openConversation();
     const later = await api.openConversation();
     // A conversation nobody has written in is left out.
     await api.openConversation();
-    await write(earlier.id, 'პირველი');
-    await write(later.id, 'მეორე');
-    await write(earlier.id, 'მესამე');
+    await api.write(earlier.id, 'პირველი');
+    await api.write(later.id, 'მეორე');
+    await api.write(earlier.id, 'მესამე');
 
     const response = await api.get(`/conversations?personaId=${SAMPLE_PERSONA_ID}`);
 
@@ -296,6 +299,39 @@ describe('API listing conversations', () => {
   });
 });
 
+describe('API deleting conversations', () => {
+  let api: RunningApi;
+
+  beforeAll(async () => {
+    api = await startApi();
+  });
+
+  afterAll(() => api.close());
+
+  it('deletes a conversation for good: it leaves the list, and its address answers 404', async () => {
+    const kept = await api.openConversation();
+    const deleted = await api.openConversation();
+    await api.write(kept.id, 'დარჩება');
+    await api.write(deleted.id, 'წაიშლება');
+
+    const response = await api.delete(`/conversations/${deleted.id}`);
+
+    expect(response.status).toBe(204);
+    expect((await api.get(`/conversations/${deleted.id}`)).status).toBe(404);
+    const listed = await api.get(`/conversations?personaId=${SAMPLE_PERSONA_ID}`);
+    const ids = ((await listed.json()) as ConversationSummary[]).map((summary) => summary.id);
+    expect(ids).toEqual([kept.id]);
+  });
+
+  it('answers 404 for a conversation it does not hold and 400 for a malformed id', async () => {
+    const { id } = await api.openConversation();
+    await api.delete(`/conversations/${id}`);
+
+    expect((await api.delete(`/conversations/${id}`)).status).toBe(404);
+    expect((await api.delete('/conversations/not-an-id')).status).toBe(400);
+  });
+});
+
 describe('API while a reply is being written', () => {
   let api: RunningApi;
 
@@ -314,6 +350,18 @@ describe('API while a reply is being written', () => {
 
     expect(second.status).toBe(409);
     expect((await readEvents(firstResponse)).at(-1)).toMatchObject({ type: 'completed' });
+  });
+
+  it('does not delete a conversation while a reply is being written in it', async () => {
+    const { id } = await api.openConversation();
+    const writing = await api.post(`/conversations/${id}/messages`, { text: 'პირველი' });
+
+    const deleting = await api.delete(`/conversations/${id}`);
+
+    expect(deleting.status).toBe(409);
+    expect((await readEvents(writing)).at(-1)).toMatchObject({ type: 'completed' });
+    const stored = (await (await api.get(`/conversations/${id}`)).json()) as Conversation;
+    expect(stored.messages).toHaveLength(3);
   });
 
   it('drops the exchange when the reader leaves, and lets them write again', async () => {

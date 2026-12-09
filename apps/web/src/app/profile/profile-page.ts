@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CONVERSATION_MODES, type ConversationMode } from '@marginalia/contract';
@@ -6,7 +14,7 @@ import { firstValueFrom, switchMap } from 'rxjs';
 
 import { FirstMessageHandoff } from '../conversation/first-message-handoff';
 import { ConversationsApi } from '../core/api/conversations-api';
-import { LOADING, toLoadState } from '../core/api/load-state';
+import { LOADING, loadFailure, toLoadState } from '../core/api/load-state';
 import { PersonasApi } from '../core/api/personas-api';
 import { Locale } from '../core/i18n/locale';
 import { lifespanOf } from '../core/lifespan';
@@ -54,12 +62,14 @@ export class ProfilePage {
   );
 
   /** The conversations with this persona the person has written in, the latest first. */
-  protected readonly earlier = toSignal(
+  private readonly loadedEarlier = toSignal(
     toObservable(this.personaId).pipe(
       switchMap((personaId) => this.conversations.list({ personaId }).pipe(toLoadState())),
     ),
     { initialValue: LOADING },
   );
+  /** The same, less the ones deleted since they were loaded. */
+  protected readonly earlier = linkedSignal(() => this.loadedEarlier());
 
   /** The modes this persona can be talked to in, the main one first. */
   protected readonly modes = computed(() => {
@@ -81,6 +91,8 @@ export class ProfilePage {
 
   protected readonly starting = signal(false);
   protected readonly startFailed = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deleteFailed = signal(false);
 
   /**
    * Opens a conversation in the chosen mode and the interface language. A starter question,
@@ -110,5 +122,30 @@ export class ProfilePage {
     } finally {
       this.starting.set(false);
     }
+  }
+
+  /** Deletes one of the earlier conversations for good and takes it off the list. */
+  protected async deleteConversation(conversationId: string): Promise<void> {
+    if (this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    this.deleteFailed.set(false);
+    try {
+      await firstValueFrom(this.conversations.delete(conversationId));
+    } catch (error) {
+      // One that is not there any more, deleted from another tab, counts as deleted.
+      if (loadFailure(error).status !== 'missing') {
+        this.deleteFailed.set(true);
+        return;
+      }
+    } finally {
+      this.deleting.set(false);
+    }
+    this.earlier.update((state) =>
+      state.status === 'loaded'
+        ? { ...state, value: state.value.filter(({ id }) => id !== conversationId) }
+        : state,
+    );
   }
 }

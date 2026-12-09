@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import type {
   ChatStreamEvent,
   Conversation,
@@ -39,6 +49,13 @@ export class ConversationsController {
   @Get(':conversationId')
   get(@Param('conversationId', conversationId) id: string): Promise<Conversation> {
     return this.conversations.get(id);
+  }
+
+  /** Deletes a conversation for good. */
+  @Delete(':conversationId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  delete(@Param('conversationId', conversationId) id: string): Promise<void> {
+    return this.conversations.delete(id);
   }
 
   /** The reply is streamed as one JSON document per line, each a `ChatStreamEvent`. */

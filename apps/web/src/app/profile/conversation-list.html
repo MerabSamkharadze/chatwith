@@ -1,14 +1,41 @@
-<span class="label caption">{{ locale.text().conversationsLabel }}</span>
+@let text = locale.text();
+
+<span class="label caption">{{ text.conversationsLabel }}</span>
 <ol role="list">
   @for (row of rows(); track row.id) {
-    <li>
-      <a class="conversation" [routerLink]="row.link">
-        <span class="conversation__words">
-          <span class="conversation__opening">{{ row.opening }}</span>
-          <span class="conversation__facts">{{ row.facts }}</span>
-        </span>
-        <app-icon class="conversation__chevron" name="chevron-right" />
+    @let open = asking() === row.id;
+    <li class="conversation" (keydown.escape)="open && keep(trigger)">
+      <a class="conversation__link" [routerLink]="row.link">
+        <span class="conversation__opening" [id]="row.openingId">{{ row.opening }}</span>
+        <span class="conversation__facts">{{ row.facts }}</span>
       </a>
+      <button
+        #trigger
+        type="button"
+        class="conversation__delete"
+        [attr.aria-label]="text.deleteConversation"
+        [attr.aria-describedby]="row.openingId"
+        [attr.aria-expanded]="open"
+        (click)="toggle(row.id)"
+      >
+        <app-icon name="trash" />
+      </button>
+      @if (open) {
+        <div class="confirm">
+          <span class="confirm__question">{{ text.deleteQuestion }}</span>
+          <button type="button" class="confirm__choice" (click)="keep(trigger)">
+            {{ text.deleteCancel }}
+          </button>
+          <button
+            type="button"
+            class="confirm__choice confirm__choice--delete"
+            [disabled]="deleting()"
+            (click)="delete.emit(row.id)"
+          >
+            {{ text.deleteConfirm }}
+          </button>
+        </div>
+      }
     </li>
   }
 </ol>

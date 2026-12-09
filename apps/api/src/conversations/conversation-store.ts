@@ -10,4 +10,6 @@ export interface ConversationStore {
   list(personaId: string): Promise<ConversationRecord[]>;
   /** Stores a new conversation, or replaces the stored one with the same id. */
   save(record: ConversationRecord): Promise<void>;
+  /** Removes a conversation for good; `false` when none is kept under this id. */
+  delete(conversationId: string): Promise<boolean>;
 }
