@@ -1,0 +1,89 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-inline-size: min(85%, 620px);
+}
+
+/* The button answers a touch over the height of a control; the chip in it is drawn smaller. */
+.opener {
+  display: flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: var(--hit);
+}
+
+.chip {
+  --icon-size: 14px;
+  --icon-stroke: 1.8;
+
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--size-caption);
+  font-weight: 500;
+  transition:
+    color var(--motion-quick) ease,
+    border-color var(--motion-quick) ease;
+}
+
+@media (hover: hover) {
+  .opener:hover .chip {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+}
+
+.chip__mark {
+  color: var(--accent);
+}
+
+/* A long title is cut short on the chip. */
+.chip__title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip__chevron {
+  --icon-size: 12px;
+  --icon-stroke: 2.2;
+
+  transition: transform var(--motion-quick) ease;
+}
+
+.opener[aria-expanded='true'] .chip__chevron {
+  transform: rotate(180deg);
+}
+
+.note {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  font-size: var(--size-small);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* The kind of work and its years, set apart by a dot. */
+.note__kind {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.4em;
+  font-size: var(--size-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* The dot is drawn, not read out: its alternative text is empty. */
+.note__kind > :not(:last-child)::after {
+  content: '·' / '';
+  margin-inline-start: 0.4em;
+}

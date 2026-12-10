@@ -1,0 +1,71 @@
+:host {
+  flex: 1;
+  display: flex;
+}
+
+.tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 16px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  box-shadow: inset 0 1px 0 var(--line);
+  text-align: center;
+  transition:
+    border-color var(--motion-quick) ease,
+    box-shadow var(--motion-shift) ease,
+    transform var(--motion-shift) var(--ease);
+}
+
+/* Pointed at, a persona that can be talked to lifts and lights up. */
+@media (hover: hover) {
+  .tile[href]:hover {
+    border-color: var(--accent-line);
+    box-shadow:
+      inset 0 1px 0 var(--line),
+      0 18px 40px -22px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+}
+
+.tile--soon {
+  opacity: 0.55;
+}
+
+.tile__avatar {
+  --avatar-size: 72px;
+  --avatar-ring: 2px;
+
+  margin-block-end: 12px;
+}
+
+.tile__name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tile__role {
+  font-size: var(--size-small);
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.tile__years {
+  font-size: var(--size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.tile__badge {
+  margin-block-start: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-fine);
+  font-weight: 600;
+  color: var(--text-muted);
+}

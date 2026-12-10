@@ -1,0 +1,23 @@
+@let state = personas();
+
+<app-top-bar>
+  <app-language-switch bar-end />
+</app-top-bar>
+
+<main class="page scroll-area">
+  <h1 class="title">{{ text().homeTitle }}</h1>
+
+  @if (state.status === 'loaded') {
+    <ul class="personas arrive" role="list">
+      @for (persona of state.value; track persona.id) {
+        <li class="personas__place"><app-persona-tile [persona]="persona" /></li>
+      } @empty {
+        <li class="screen-note">{{ text().personasEmpty }}</li>
+      }
+    </ul>
+  } @else if (state.status === 'loading') {
+    <p class="screen-note screen-note--loading" role="status">{{ text().loading }}</p>
+  } @else {
+    <p class="screen-note" role="alert">{{ text().loadFailed }}</p>
+  }
+</main>

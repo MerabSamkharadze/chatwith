@@ -146,13 +146,6 @@ describe('ConversationStore', () => {
     expect(store.exchange()).toBeNull();
   });
 
-  it('sends the first question as soon as the conversation is open', () => {
-    store.open(PERSONA.id, conversation.id, QUESTION);
-
-    expect(sent).toEqual([QUESTION]);
-    expect(store.exchange()).toEqual({ status: 'waiting', question: QUESTION });
-  });
-
   it('counts a conversation held with another persona as missing', () => {
     conversation = openedConversation('c2', 'akaki');
 

@@ -1,0 +1,137 @@
+:host {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* One centred column: the persona, the way to a new chat, then the chats there are. */
+.page {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: clamp(24px, 7vh, 72px) var(--gutter) 40px;
+}
+
+.page > * {
+  flex: none;
+  inline-size: 100%;
+  max-inline-size: 560px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* The persona's ring glows, a light the rest of the screen is lit from. */
+.head__avatar {
+  --avatar-size: 96px;
+  --avatar-ring: 2px;
+
+  margin-block-end: 14px;
+  box-shadow:
+    0 0 0 8px var(--accent-tint),
+    0 0 64px -8px var(--accent-glow);
+}
+
+.head__name {
+  font-size: var(--size-name);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/*
+ * The years and the role, set apart by a dot. The line wraps between them, never inside the
+ * years, and the dot stays at the end of the first line.
+ */
+.head__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.5em;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+
+/* The dot is drawn, not read out: its alternative text is empty. */
+.head__facts > :not(:last-child)::after {
+  content: '·' / '';
+  margin-inline-start: 0.5em;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.start__button {
+  --icon-size: 18px;
+  --icon-stroke: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: min(100%, 320px);
+  block-size: 50px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-deep);
+  box-shadow: 0 12px 32px -14px var(--accent-glow);
+  color: var(--on-deep);
+  font-weight: 600;
+  transition:
+    filter var(--motion-quick) ease,
+    box-shadow var(--motion-shift) ease;
+}
+
+@media (hover: hover) {
+  .start__button:not(:disabled):hover {
+    filter: brightness(1.12);
+    box-shadow: 0 14px 40px -12px var(--accent-glow);
+  }
+}
+
+/* While the chat is being opened, the button rests dimmed. */
+.start__button:disabled {
+  opacity: var(--pressed);
+}
+
+.chats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chats__title {
+  padding-inline: 4px;
+  font-size: var(--size-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* A request that did not go through, said where it was made. */
+.failure {
+  text-align: center;
+  font-size: var(--size-small);
+  line-height: 1.45;
+  color: var(--danger);
+}
+
+/* In place of the button while the persona is prepared. */
+.soon {
+  padding: 4px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+}

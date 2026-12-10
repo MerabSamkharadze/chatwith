@@ -3,8 +3,11 @@ import { z } from 'zod';
 import type { Corpus } from '../corpus/corpus.js';
 import { ModelOutputIncompleteError } from '../model/model-error.js';
 
-/** Length of an ordinary reply, in words. */
-export const USUAL_REPLY_WORDS = { min: 60, max: 180 } as const;
+/**
+ * Length of a reply, in words: a greeting or a small question gets at most `short`, an ordinary
+ * letter up to `usual`. Only a question that deserves it gets more.
+ */
+export const REPLY_WORDS = { short: 50, usual: 180 } as const;
 
 /** How many next questions are offered to the reader after a reply. */
 export const MAX_FOLLOW_UPS = 3;

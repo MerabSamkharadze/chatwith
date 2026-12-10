@@ -14,7 +14,10 @@ import { Icon } from '../shared/icon/icon';
 
 const SEND_KEY = 'Enter';
 
-/** Where the person writes: Enter sends, Shift+Enter starts a new line. */
+/**
+ * Where the person writes: Enter sends, Shift+Enter starts a new line. Under the field stands the
+ * one line that says who writes the replies.
+ */
 @Component({
   selector: 'app-composer',
   imports: [Icon],

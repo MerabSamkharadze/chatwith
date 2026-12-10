@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type {
   ChatFailureReason,
+  ChatMessage,
+  Conversation,
   ConversationMode,
   Language,
   PersonaMessage,
@@ -160,6 +162,13 @@ export class ConversationEngine {
   }
 }
 
+/** The persona's greeting, the first message of every conversation, which the reader sees first. */
+export function greetingOf({ id, messages }: Conversation): ChatMessage {
+  const [greeting] = messages;
+  if (!greeting) throw new Error(`Conversation ${id} has no greeting`);
+  return greeting;
+}
+
 /**
  * The conversation as the model reads it. The greeting is not a turn of the
  * model, so it travels in the conversation context, which follows the reader's
@@ -167,14 +176,13 @@ export class ConversationEngine {
  */
 function toModelMessages(record: ConversationRecord, next: UserMessage): ModelMessage[] {
   const { conversation, traces } = record;
-  const [greeting, ...exchanged] = conversation.messages;
-  if (!greeting) throw new Error(`Conversation ${conversation.id} has no greeting`);
   const context = buildConversationContext({
     mode: conversation.mode,
     language: conversation.language,
     openedAt: new Date(conversation.createdAt),
-    greeting: greeting.text,
+    greeting: greetingOf(conversation).text,
   });
+  const exchanged = conversation.messages.slice(1);
   const outputs = new Map(traces.map((trace) => [trace.messageId, trace.modelOutput]));
   const [first, ...later] = [...exchanged, next].map((message): ModelMessage => {
     if (message.role === 'user') return { role: 'user', text: message.text };

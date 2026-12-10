@@ -12,7 +12,7 @@ export function documentAttributes(document: CorpusDocument): Record<string, str
 export function studyFrame({ name, born, died, role }: PersonaDefinition): SystemBlock[] {
   return [
     {
-      text: `You are working on ${name.en} (${born}–${died}), ${role.en}, for Marginalia: a place where readers exchange letters with a reconstruction of him, made from what he left in writing.`,
+      text: `You are working on ${name.en} (${born}–${died}), ${role.en}, for Kvali: a place where readers exchange letters with a reconstruction of him, made from what he left in writing.`,
     },
   ];
 }

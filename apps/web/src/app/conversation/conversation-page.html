@@ -3,28 +3,30 @@
 
 @if (state.status === 'loaded') {
   @let persona = state.value.persona;
+  @let name = locale.pick(persona.name);
   @let messages = state.value.conversation.messages;
   @let exchange = store.exchange();
 
-  <app-conversation-header
-    [persona]="persona"
-    [mode]="state.value.conversation.mode"
-    [writing]="store.replying()"
-    [messageCount]="messages.length"
-  />
-  <app-disclaimer />
+  <app-top-bar>
+    <span class="divider" aria-hidden="true"></span>
+    <a class="persona" [routerLink]="personaPage()">
+      <app-avatar class="persona__avatar" [monogram]="locale.pick(persona.monogram)" />
+      <span class="persona__name">{{ name }}</span>
+    </a>
+  </app-top-bar>
 
   <main class="transcript scroll-area arrive" [appFollowEnd]="pages">
     <div #pages class="pages">
-      @for (message of messages; track message.id; let opening = $first) {
+      @for (message of messages; track message.id) {
         @if (message.role === 'user') {
-          <p class="question">{{ message.text }}</p>
+          <app-message from="user" [text]="message.text" />
         } @else {
-          <app-letter [text]="message.text" [signature]="locale.pick(persona.signature)">
-            @if (!opening) {
-              <app-provenance [source]="message.source" />
+          <div class="reply">
+            <app-message from="persona" [text]="message.text" />
+            @if (message.source; as work) {
+              <app-source [source]="work" />
             }
-          </app-letter>
+          </div>
         }
       }
       @if (store.followUps().length > 0) {
@@ -32,13 +34,13 @@
       }
 
       @if (exchange) {
-        <p class="question" appKeepInView>{{ exchange.question }}</p>
+        <app-message from="user" appKeepInView [text]="exchange.question" />
       }
       <div class="in-flight" aria-live="polite">
         @if (exchange && exchange.status === 'waiting') {
-          <app-waiting-line [lines]="persona.card.waitingLines" [startAt]="messages.length" />
+          <app-typing [label]="text.writing(name)" />
         } @else if (exchange && exchange.status === 'streaming') {
-          <app-letter [text]="exchange.draft" />
+          <app-message from="persona" [text]="exchange.draft" />
         }
       </div>
       @if (exchange && exchange.status === 'failed') {
@@ -49,13 +51,11 @@
 
   <app-composer [replying]="store.replying()" (send)="store.send($event)" />
 } @else {
-  <header class="top-bar">
-    <app-archive-link />
-  </header>
+  <app-top-bar />
   @if (state.status === 'loading') {
     <p class="screen-note screen-note--loading" role="status">{{ text.loading }}</p>
   } @else if (state.status === 'missing') {
-    <p class="screen-note" role="alert">{{ text.conversationMissing }}</p>
+    <p class="screen-note" role="alert">{{ text.chatMissing }}</p>
   } @else {
     <p class="screen-note" role="alert">{{ text.loadFailed }}</p>
   }

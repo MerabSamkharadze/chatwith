@@ -60,11 +60,8 @@ export class ConversationStore {
     inject(DestroyRef).onDestroy(() => this.leave());
   }
 
-  /**
-   * Loads a conversation and its persona in place of whatever was open before, then sends
-   * `firstQuestion` if there is one.
-   */
-  open(personaId: string, conversationId: string, firstQuestion: string | null = null): void {
+  /** Loads a conversation and its persona in place of whatever was open before. */
+  open(personaId: string, conversationId: string): void {
     this.leave();
     this.leaving = new AbortController();
     this.exchangeState.set(null);
@@ -73,12 +70,7 @@ export class ConversationStore {
       persona: this.personas.find(personaId),
       conversation: this.conversations.find(conversationId),
     }).subscribe({
-      next: ({ persona, conversation }) => {
-        this.sessionState.set(sessionOf(persona, conversation));
-        if (firstQuestion !== null) {
-          void this.send(firstQuestion);
-        }
-      },
+      next: ({ persona, conversation }) => this.sessionState.set(sessionOf(persona, conversation)),
       error: (error: unknown) => this.sessionState.set(loadFailure(error)),
     });
   }

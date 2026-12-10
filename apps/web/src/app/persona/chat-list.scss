@@ -1,0 +1,128 @@
+/*
+ * The chats are one panel, ruled into rows: the way back into a chat, and beside it the button
+ * that deletes it. The question asked before deleting opens under the row.
+ */
+.list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  transition: background-color var(--motion-quick) ease;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--line);
+}
+
+.row__link {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 15px 4px 15px 16px;
+}
+
+/* A long first message is cut short on its one line. */
+.row__title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row__when {
+  flex: none;
+  font-size: var(--size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.row__delete {
+  --icon-size: 17px;
+  --icon-stroke: 1.8;
+
+  display: grid;
+  place-items: center;
+  inline-size: var(--hit);
+  block-size: var(--hit);
+  margin-inline-end: 4px;
+  border-radius: var(--radius-panel);
+  color: var(--text-faint);
+  transition:
+    color var(--motion-quick) ease,
+    background-color var(--motion-quick) ease,
+    opacity var(--motion-quick) ease;
+}
+
+.row__delete[aria-expanded='true'] {
+  color: var(--danger);
+}
+
+/*
+ * Where there is a pointer, the delete button shows only on the row pointed at, or when it has
+ * the focus or its question is open, so that the rows read first.
+ */
+@media (hover: hover) {
+  .row:hover {
+    background: var(--surface-raised);
+  }
+
+  .row__delete {
+    opacity: 0;
+  }
+
+  .row:hover .row__delete,
+  .row__delete:focus-visible,
+  .row__delete[aria-expanded='true'] {
+    opacity: 1;
+  }
+
+  .row__delete:hover {
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+}
+
+.confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 6px 16px;
+}
+
+.confirm__question {
+  flex: 1;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+}
+
+.confirm__choice {
+  min-block-size: var(--hit);
+  padding-inline: 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: background-color var(--motion-quick) ease;
+}
+
+.confirm__choice--delete {
+  color: var(--danger);
+}
+
+@media (hover: hover) {
+  .confirm__choice:not(:disabled):hover {
+    background: var(--surface-hover);
+  }
+}
+
+.confirm__choice:disabled {
+  opacity: var(--pressed);
+}

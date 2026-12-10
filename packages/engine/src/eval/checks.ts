@@ -1,4 +1,4 @@
-import { USUAL_REPLY_WORDS } from '../chat/reply-format.js';
+import { REPLY_WORDS } from '../chat/reply-format.js';
 import type { Corpus } from '../corpus/corpus.js';
 import { findUnverifiedQuotations } from '../corpus/quotations.js';
 import { containsPassage, countWords, normalizeForMatching } from '../corpus/text.js';
@@ -60,7 +60,7 @@ export function checkReply({ reply, letters }: CheckedReply, corpus: Corpus): Fi
     if (found) findings.push({ check: 'markup', detail: found[0].trim() });
   }
   const words = countWords(reply);
-  if (words > USUAL_REPLY_WORDS.max * LONG_REPLY_FACTOR) {
+  if (words > REPLY_WORDS.usual * LONG_REPLY_FACTOR) {
     findings.push({ check: 'length', detail: `${words} words` });
   }
   const lettersText = normalizeForMatching(letters.join('\n'));

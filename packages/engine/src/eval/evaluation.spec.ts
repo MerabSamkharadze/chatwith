@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ModelRequest } from '../model/model-request.js';
+import { modeCardOf } from '../persona/persona-build.js';
 import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
 import {
   createTemporarySampleWorkspace,
@@ -86,6 +87,18 @@ describe('Evaluation', () => {
     expect(judge?.system).toHaveLength(3);
     expect(judge?.messages[0]?.text).toContain('პირველი წერილი');
     expect(judge?.messages[0]?.text).toContain('ძალიან კარგი კითხვაა!');
+  });
+
+  it('shows the assessor and the report the greeting the reader saw first', async () => {
+    const gateway = new ScriptedGateway(answering);
+
+    const run = await new Evaluation(gateway, persona).run(questions.slice(0, 1), { assess: true });
+
+    const greeting = modeCardOf(persona.build.card, 'observer').greeting.ka;
+    const judge = gateway.requests.find((request) => request.purpose === 'eval.judge');
+    expect(run.results[0]?.greeting).toBe(greeting);
+    expect(judge?.messages[0]?.text).toContain(greeting);
+    expect(renderReport(run)).toContain(`**Greeting**\n\n> ${greeting}`);
   });
 
   it('runs without assessment and reports what it found', async () => {

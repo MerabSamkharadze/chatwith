@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <defs>
-    <radialGradient id="seal" cx="0.38" cy="0.32" r="0.75">
-      <stop offset="0" stop-color="#cf6a47" />
-      <stop offset="0.48" stop-color="#a23b22" />
-      <stop offset="1" stop-color="#7a2814" />
-    </radialGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="#221d18" />
-  <path d="M16 6.5 25.5 16 16 25.5 6.5 16z" fill="url(#seal)" />
+  <rect width="32" height="32" rx="8" fill="#111318" />
+  <svg x="2" y="2" width="28" height="28" viewBox="0 0 24 24">
+    <circle cx="4.9" cy="19.1" r="2" fill="#8b7cff" opacity="0.45" />
+    <circle cx="10.65" cy="13.35" r="2.75" fill="#7ca1ff" opacity="0.75" />
+    <circle cx="17.4" cy="6.6" r="3.75" fill="#6cc6ff" />
+  </svg>
 </svg>

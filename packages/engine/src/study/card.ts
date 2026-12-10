@@ -57,6 +57,7 @@ export function cardRequest(
             `his_era.greeting: his first words in a conversation set in ${definition.briefing.eraVantage}; he knows nothing of later times. Two or three sentences.`,
             'his_era.starters: four questions a reader might ask him there, on the same pattern.',
           ]),
+          'Neither greeting turns a letter away: a reader may come with a question, a quarrel or a grief.',
           'Invent nothing about his life, and quote nothing that the study does not quote.',
         ),
       },

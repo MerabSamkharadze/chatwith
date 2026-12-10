@@ -18,10 +18,17 @@ export class Locale {
     return value[this.language()];
   }
 
-  /** A moment, given as an ISO timestamp, in local time; the year is named when it is not this one. */
-  dateTime(timestamp: string): string {
+  /**
+   * When something happened, given as an ISO timestamp, the way a list of chats shows it: the
+   * time if it was today, otherwise the day, with the year when it is not this one.
+   */
+  when(timestamp: string): string {
     const moment = new Date(timestamp);
-    return this.text().dateTime(moment, moment.getFullYear() !== new Date().getFullYear());
+    const now = new Date();
+    if (moment.toDateString() === now.toDateString()) {
+      return this.text().time(moment);
+    }
+    return this.text().date(moment, moment.getFullYear() !== now.getFullYear());
   }
 }
 

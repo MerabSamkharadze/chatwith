@@ -1,0 +1,56 @@
+@let text = locale.text();
+@let state = persona();
+
+<app-top-bar>
+  <app-language-switch bar-end />
+</app-top-bar>
+
+@if (state.status === 'loaded') {
+  @let person = state.value;
+
+  <main class="page scroll-area arrive">
+    <section class="head">
+      <app-avatar class="head__avatar" [monogram]="locale.pick(person.monogram)" />
+      <h1 class="head__name">{{ locale.pick(person.name) }}</h1>
+      <p class="head__facts">
+        <span>{{ lifespan() }}</span>
+        <span>{{ locale.pick(person.role) }}</span>
+      </p>
+    </section>
+
+    <div class="start">
+      @if (person.status === 'ready') {
+        <button type="button" class="start__button" [disabled]="starting()" (click)="start()">
+          <app-icon name="plus" />
+          <span>{{ text.newChat }}</span>
+        </button>
+        @if (startFailed()) {
+          <p class="failure" role="alert">{{ text.newChatFailed }}</p>
+        }
+      } @else {
+        <span class="soon">{{ text.soon }}</span>
+      }
+    </div>
+
+    @let past = chats();
+    @if (person.status === 'ready' && past.status === 'loaded' && past.value.length > 0) {
+      <section class="chats" aria-labelledby="chats-title">
+        <h2 id="chats-title" class="chats__title">{{ text.chats }}</h2>
+        <app-chat-list
+          [conversations]="past.value"
+          [deleting]="deleting()"
+          (delete)="deleteChat($event)"
+        />
+        @if (deleteFailed()) {
+          <p class="failure" role="alert">{{ text.deleteFailed }}</p>
+        }
+      </section>
+    }
+  </main>
+} @else if (state.status === 'loading') {
+  <p class="screen-note screen-note--loading" role="status">{{ text.loading }}</p>
+} @else if (state.status === 'missing') {
+  <p class="screen-note" role="alert">{{ text.personaMissing }}</p>
+} @else {
+  <p class="screen-note" role="alert">{{ text.loadFailed }}</p>
+}

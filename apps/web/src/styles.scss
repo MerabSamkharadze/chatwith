@@ -1,172 +1,99 @@
 /* Design tokens and the few rules every screen shares. Components build on these names. */
 
-/*
- * Widest the sheet of paper grows: phones of every width are covered edge to edge, a wider
- * screen gets a sheet of a reading width.
- */
-$frame-width: 640px;
+/* The wider screen gets roomier margins from here on. */
+$wide: 640px;
 
 :root {
-  /* Paper */
-  --paper: #efe6d6;
-  --paper-veil: rgb(239 230 214 / 0.9);
-  --sheet: #f8f2e7;
-  --sheet-veil: rgb(248 242 231 / 0.9);
-  --sheet-wash: rgb(248 242 231 / 0.68);
-  --sheet-bright: #fcf8f0;
-  --field: #fbf7ef;
-  --bar: rgb(244 237 224 / 0.94);
-  --backdrop: color-mix(in srgb, var(--paper) 88%, var(--ink));
+  color-scheme: dark;
 
-  /* Ink */
-  --ink: #221d18;
-  --ink-raised: #2a231d;
-  --ink-soft: #3a322a;
-  --ink-muted: #5f5446;
-  --ink-faint: #8a7f6e;
-  --on-ink: #f4ecdd;
-  --on-ink-bright: #f6efe2;
-  --on-ink-soft: #e9dfcc;
-  --on-ink-muted: #cdbfa8;
+  /* Surfaces, from the page up */
+  --bg: #08090c;
+  --surface: #111318;
+  --surface-raised: #171a21;
+  --surface-hover: #1e212a;
+  /* The faint light above the top edge of every screen. */
+  --halo: rgb(110 100 255 / 0.16);
 
-  /* Accents */
-  --accent: #a23b22;
-  --accent-deep: #8e3119;
-  --accent-bright: #c0563a;
-  --accent-soft: #d9a08c;
-  --gold: #9c7a3c;
-  --seal: radial-gradient(circle at 34% 30%, #cf6a47 0%, #a23b22 48%, #7a2814 100%);
-  --seal-rim: rgb(255 228 200 / 0.16);
-  --on-seal: #f6e7d6;
+  /* Lines */
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.13);
 
-  /* Rules and borders */
-  --line: #cdbfa8;
-  --line-soft: #d6c8af;
-  --line-faint: #e3d8c5;
-  --line-pill: #bfb29c;
-  --line-dashed: #b7a27a;
-  --disabled: #cbbda6;
+  /* Text, from the strongest down */
+  --text: #eceef3;
+  --text-soft: #b3b8c4;
+  --text-muted: #80869a;
+  --text-faint: #5a6070;
 
-  /* Shadows */
-  --shade: rgb(60 40 20 / 0.65);
-  --shade-ink: rgb(34 29 24 / 0.88);
-  --edge-light: rgb(255 255 255 / 0.7);
+  /*
+   * The one light of the interface, from sky to violet. The bright gradient draws the rings of
+   * the avatars and the mark draws its dots in the same two colours; the deep gradient fills
+   * controls and the reader's messages, with white text on it.
+   */
+  --sky: #6cc6ff;
+  --violet: #8b7cff;
+  --accent: #8a8cff;
+  --accent-tint: rgb(138 140 255 / 0.12);
+  --accent-tint-strong: rgb(138 140 255 / 0.22);
+  --accent-line: rgb(138 140 255 / 0.4);
+  --accent-glow: rgb(124 108 255 / 0.34);
+  --gradient-bright: linear-gradient(135deg, var(--sky), var(--violet));
+  --gradient-deep: linear-gradient(135deg, #4a5cf0, #7048e8);
+  --on-deep: #fff;
 
-  /* Type families */
-  --font-display: 'Cormorant Garamond', 'Noto Serif Georgian', Georgia, serif;
-  --font-reading: 'EB Garamond', 'Noto Serif Georgian', Georgia, serif;
-  --font-ui: Inter, 'Noto Sans Georgian', system-ui, sans-serif;
+  --danger: #ff8a8a;
+  --danger-tint: rgb(255 138 138 / 0.08);
+  --danger-line: rgb(255 138 138 / 0.32);
 
-  /* Interface sizes, the same in every script */
-  --size-ui: 15px;
-  --size-ui-small: 13px;
-  --size-ui-note: 12.5px;
-  --size-ui-caption: 12px;
-  --size-ui-fine: 11px;
+  /* Type: Inter for Latin, Noto Sans Georgian for what Inter has no letters for. */
+  --font: Inter, 'Noto Sans Georgian', system-ui, sans-serif;
+  --size-title: clamp(24px, 4vw, 32px);
+  --size-name: 26px;
+  --size-brand: 17px;
+  --size-body: 15px;
+  --size-chip: 14px;
+  --size-small: 13px;
+  --size-caption: 12px;
+  --size-fine: 11px;
   /* Below 16px iOS zooms the page when the field takes focus. */
   --size-input: 16px;
 
   /* Layout */
-  --frame-width: #{$frame-width};
-  --gutter: 20px;
-  --hit: 44px;
+  --gutter: 16px;
   --bar-height: 56px;
-  --scroll-fade: 12px;
-  --radius-letter: 3px 16px 16px;
+  --hit: 44px;
+  --scroll-fade: 16px;
+  --chat-width: 760px;
+  --radius-pill: 999px;
+  --radius-field: 26px;
+  --radius-bubble: 20px;
+  --radius-card: 18px;
+  --radius-panel: 14px;
+  /* The corner of a message that points at its sender. */
+  --radius-tail: 6px;
   /* What a pressed control keeps of itself, the way a touch dims it. */
   --pressed: 0.62;
 
   /* Motion */
-  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-slide: cubic-bezier(0.3, 0.7, 0.2, 1);
-  --motion-quick: 200ms;
-  --motion-shift: 320ms;
-  --motion-slide: 420ms;
-  --motion-turn: 1400ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-quick: 160ms;
+  --motion-shift: 280ms;
+  /* One turn of a motion that repeats while something is under way. */
+  --motion-loop: 1200ms;
   /* How long a load goes unshown: a wait, not a motion, so it stays when motion is reduced. */
   --loading-delay: 300ms;
+}
+
+@media (min-width: $wide) {
+  :root {
+    --gutter: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-quick: 0ms;
     --motion-shift: 0ms;
-    --motion-slide: 0ms;
-    --motion-turn: 0ms;
-  }
-}
-
-/*
- * Sizes that follow the script: Georgian letterforms run larger and heavier than the Latin
- * faces, so the same role is set smaller and lighter in Georgian. An element with its own
- * `lang` (the conversation screen) switches the whole set for its subtree.
- */
-:root,
-[lang='ka'] {
-  --label-size: 11px;
-  --label-tracking: 0.02em;
-  --label-case: none;
-  --emphasis-style: normal;
-  --display-weight: 400;
-  --row-name-weight: 500;
-
-  --size-name: 29px;
-  --size-title: 26px;
-  --size-card-name: 20px;
-  --size-row-name: 16px;
-  --size-bar-name: 17px;
-  --size-back: 15px;
-
-  --size-letter: 15.5px;
-  --size-essence: 15px;
-  --size-prompt: 15px;
-  --size-fact: 14.5px;
-  --size-chip: 14px;
-  --size-meta: 13.5px;
-  --size-aside: 13px;
-}
-
-[lang='en'] {
-  --label-size: 9.5px;
-  --label-tracking: 0.12em;
-  --label-case: uppercase;
-  --emphasis-style: italic;
-  --display-weight: 600;
-  --row-name-weight: 600;
-
-  --size-name: 34px;
-  --size-title: 32px;
-  --size-card-name: 24px;
-  --size-row-name: 19px;
-  --size-bar-name: 21px;
-  --size-back: 19px;
-
-  --size-letter: 17.5px;
-  --size-essence: 17.5px;
-  --size-prompt: 17px;
-  --size-fact: 16px;
-  --size-chip: 16px;
-  --size-meta: 15px;
-  --size-aside: 14.5px;
-}
-
-/* A screen that holds the whole sheet is read from further away: the reading text grows a step. */
-@media (min-width: $frame-width) {
-  :root,
-  [lang='ka'] {
-    --size-letter: 16.5px;
-    --size-essence: 16px;
-    --size-prompt: 16px;
-    --size-fact: 15.5px;
-    --size-chip: 15px;
-  }
-
-  [lang='en'] {
-    --size-letter: 18.5px;
-    --size-essence: 18.5px;
-    --size-prompt: 18px;
-    --size-fact: 17px;
-    --size-chip: 17px;
+    --motion-loop: 0ms;
   }
 }
 
@@ -180,29 +107,29 @@ html {
   block-size: 100%;
   text-size-adjust: 100%;
   /* Inherited by every scrolling area; the areas that scroll down the page show it thin. */
-  scrollbar-color: var(--line-pill) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  background: var(--accent-glow);
 }
 
 body {
   min-block-size: 100%;
   margin: 0;
-  background: var(--backdrop);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: var(--size-ui);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 p,
 ul,
-ol,
-dl,
-dd {
+ol {
   margin: 0;
 }
 
@@ -237,7 +164,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-a:active,
+a[href]:active,
 button:active:not(:disabled) {
   opacity: var(--pressed);
 }
@@ -247,40 +174,10 @@ button:active:not(:disabled) {
   outline-offset: 2px;
 }
 
-/* Small tracked caption: section names, the stamp, kickers. */
-.label {
-  font-size: var(--label-size);
-  font-weight: 700;
-  letter-spacing: var(--label-tracking);
-  text-transform: var(--label-case);
-}
-
-/* The lozenge that separates facts and closes the wordmark. */
-.diamond {
-  flex: none;
-  inline-size: var(--diamond-size, 4px);
-  block-size: var(--diamond-size, 4px);
-  background: var(--accent);
-  transform: rotate(45deg);
-}
-
 /*
- * Bar at the top of a screen: the way back on one side, the language switch on the other. It
- * keeps clear of a status bar that lies over the page.
- */
-.top-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  block-size: calc(var(--bar-height) + env(safe-area-inset-top));
-  padding: calc(4px + env(safe-area-inset-top)) 8px 0 4px;
-}
-
-/*
- * A column that scrolls under a bar: what is scrolled up fades into the paper under the bar
- * instead of being cut off by it. The column starts its content below the fade. A pull past its
- * top stays in the column, so that it never reloads the page and cuts off a reply in flight.
+ * A column that scrolls under a bar: what is scrolled up fades out under the bar instead of
+ * being cut off by it. The column starts its content below the fade. A pull past its top stays
+ * in the column, so that it never reloads the page and cuts off a reply in flight.
  */
 .scroll-area {
   overflow-y: auto;
@@ -289,15 +186,37 @@ button:active:not(:disabled) {
   mask-image: linear-gradient(transparent, black var(--scroll-fade));
 }
 
+/*
+ * A message: the persona's on the left in the colour of the surfaces, the reader's on the right
+ * in the light of the interface. The corner on the sender's side is the one drawn tight.
+ */
+.bubble {
+  padding: 10px 15px;
+  border-radius: var(--radius-bubble);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.bubble--persona {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-end-start-radius: var(--radius-tail);
+  background: var(--surface-raised);
+}
+
+.bubble--user {
+  align-self: flex-end;
+  border-end-end-radius: var(--radius-tail);
+  background: var(--gradient-deep);
+  color: var(--on-deep);
+}
+
 /* Quiet line a screen shows instead of its content: loading, nothing found, failure. */
 .screen-note {
-  margin: 24px var(--gutter);
+  margin: 32px var(--gutter);
   text-align: center;
-  font-family: var(--font-reading);
-  font-size: var(--size-essence);
-  font-style: var(--emphasis-style);
   line-height: 1.5;
-  color: var(--ink-muted);
+  color: var(--text-muted);
 }
 
 /* Loading is announced at once but shown only if it lasts, so that a quick load does not flash. */
@@ -307,7 +226,7 @@ button:active:not(:disabled) {
 
 /* Content that has just come in settles into place instead of appearing at a stroke. */
 .arrive {
-  animation: arrive var(--motion-shift) var(--ease-settle);
+  animation: arrive var(--motion-shift) var(--ease);
 }
 
 @keyframes arrive {

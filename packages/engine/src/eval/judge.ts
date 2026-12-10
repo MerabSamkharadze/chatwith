@@ -38,9 +38,10 @@ export const assessmentSchema = z.object({
 });
 export type Assessment = z.infer<typeof assessmentSchema>;
 
-/** The reader's letters and the replies they received, in order. */
+/** The greeting the reader saw first, then the reader's letters and the replies they received. */
 export interface Exchange {
   question: Question;
+  greeting: string;
   replies: readonly string[];
 }
 
@@ -51,15 +52,16 @@ export interface Exchange {
  */
 export function assessmentRequest(
   persona: ReadyPersonaSnapshot,
-  { question, replies }: Exchange,
+  { question, greeting, replies }: Exchange,
 ): ModelRequest {
-  const transcript = question.letters.flatMap((letter, index) => {
+  const letters = question.letters.flatMap((letter, index) => {
     const reply = replies[index];
     return [
       element('letter', {}, letter),
       ...(reply === undefined ? [] : [element('reply', {}, reply)]),
     ];
   });
+  const transcript = [element('greeting', {}, greeting), ...letters];
   return {
     purpose: 'eval.judge',
     ...MODEL_SETTINGS.judge,
@@ -82,7 +84,7 @@ function task(): string {
   return paragraphs(
     '# Your task: assess, do not answer',
     'Everything above was given to a writer who answers readers as him. You are not that writer. You are an exacting editor who knows his work, and you assess what the writer produced.',
-    'You will be given an exchange, the letters of a reader and the replies written as him, with a note on what the exchange is meant to test.',
+    'You will be given an exchange: the greeting with which he opened the conversation, which the reader saw before writing, then the letters of a reader and the replies written as him, with a note on what the exchange is meant to test.',
     points(
       'Give each of these a score from 1 to 5, where 1 means it fails, 3 means passable with clear faults, and 5 means it could hardly be better:',
       CRITERION_NAMES.map((name) => `${name}: ${CRITERIA[name]}`),

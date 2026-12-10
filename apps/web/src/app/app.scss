@@ -1,10 +1,8 @@
+/* Every screen fills the window; a faint light falls on it from above the top edge. */
 :host {
   display: flex;
   flex-direction: column;
-  max-inline-size: var(--frame-width);
   block-size: 100dvh;
-  margin-inline: auto;
   overflow: hidden;
-  background: var(--paper) url('/design/paper.webp') center / cover;
-  box-shadow: 0 0 48px -24px var(--shade-ink);
+  background: radial-gradient(70% 50% at 50% -12%, var(--halo), transparent) no-repeat;
 }

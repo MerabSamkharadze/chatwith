@@ -32,3 +32,19 @@ Everything about personas, prompts and the model lives in `@marginalia/engine`; 
 Unit tests sit beside the code as `*.spec.ts` and e2e tests are in `test/`; Vitest runs both (`pnpm test`). The e2e tests run the API over the sample workspace and `ScriptedGateway` from `@marginalia/engine/sample`, never over the real model.
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+
+## What this API promises
+
+Every route is under `/api`:
+
+- `GET /personas` and `GET /personas/:personaId`.
+- `POST /conversations` opens one, `GET /conversations?personaId=` lists a persona's conversations that hold a letter (latest first), `GET /conversations/:conversationId` reads one, and `DELETE /conversations/:conversationId` deletes it for good.
+- `POST /conversations/:conversationId/messages` sends a letter. The reply is streamed as one JSON document per line, each a `ChatStreamEvent` from the contract: `text` deltas, then `completed` with both messages, or `failed` with a reason. The exchange is kept only once the reply is whole, and dropped if the reader leaves.
+
+A conversation takes one change at a time, a reply or its deletion: a second one while the first is under way gets 409 (`#claim` in `conversations.service.ts`). That keeps a reply finished after a deletion from bringing the conversation back. Keep the rule when the storage changes.
+
+Conversations are JSON files in `data/conversations/` (`FileConversationStore`), behind the `ConversationStore` interface. Postgres is planned behind the same interface (`docs/status.md`). Those files are the owner's real conversations: never delete or change them by hand.
+
+There is no sign-in and no rate limit yet, so anyone who reaches the API spends the owner's credit. Do not expose it beyond a trusted network until the planned guard and daily limit exist.
+
+A letter posted to the API started by `pnpm dev` calls the model and costs money; under `pnpm demo` the replies are scripted and free. Check changes to the routes with the e2e tests, which never reach the model.

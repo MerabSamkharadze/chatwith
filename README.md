@@ -1,7 +1,8 @@
-# Marginalia
+# Kvali
 
 Written conversations with reconstructions of people from history, made by a language model from
-what those people left in writing.
+what those people left in writing. The repository and its packages (`@marginalia/*`) keep the
+project's working name, Marginalia.
 
 The first voice is Ilia Chavchavadze (1837–1907). This stage of the project asks one question: how
 faithfully can a character be rebuilt from a corpus? The measure is not whether the replies quote

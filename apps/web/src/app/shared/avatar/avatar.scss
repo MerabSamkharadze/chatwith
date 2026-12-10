@@ -1,0 +1,16 @@
+/* The ring is the bright gradient showing through a transparent border, under the dark face. */
+:host {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--avatar-size, 40px);
+  block-size: var(--avatar-size, 40px);
+  border: var(--avatar-ring, 1.5px) solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(160deg, var(--surface-hover), var(--surface)) padding-box,
+    var(--gradient-bright) border-box;
+  font-size: calc(var(--avatar-size, 40px) * 0.4);
+  font-weight: 500;
+  line-height: 1;
+}

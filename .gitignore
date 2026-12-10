@@ -31,6 +31,8 @@ coverage/
 # Editors and OS
 .idea/
 .vscode/
+# Claude Code: .claude/settings.json and its hooks are shared; personal settings stay local
+.claude/settings.local.json
 .DS_Store
 Thumbs.db
 *.log

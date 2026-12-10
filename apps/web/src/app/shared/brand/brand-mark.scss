@@ -1,0 +1,26 @@
+:host {
+  flex: none;
+  display: inline-flex;
+  inline-size: var(--mark-size, 24px);
+  block-size: var(--mark-size, 24px);
+}
+
+svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* From violet and faint to sky and full; `public/favicon.svg` repeats these colours. */
+.past {
+  fill: var(--violet);
+  opacity: 0.45;
+}
+
+.between {
+  fill: color-mix(in srgb, var(--sky), var(--violet));
+  opacity: 0.75;
+}
+
+.now {
+  fill: var(--sky);
+}

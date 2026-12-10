@@ -1,0 +1,45 @@
+$dot: 7px;
+$rise: 4px;
+
+/* As tall as one line of a message, so that the reply takes the place of the dots with no jump. */
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  block-size: 1lh;
+}
+
+/*
+ * The dots rise and brighten one after another. Where motion is reduced the turn lasts no time,
+ * and they rest, half lit.
+ */
+.dot {
+  inline-size: $dot;
+  block-size: $dot;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.7;
+  animation: wave var(--motion-loop) ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: calc(var(--motion-loop) / 8);
+}
+
+.dot:nth-child(3) {
+  animation-delay: calc(var(--motion-loop) / 4);
+}
+
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-$rise);
+  }
+}

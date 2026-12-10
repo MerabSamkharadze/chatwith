@@ -1,0 +1,14 @@
+/* The bubble itself is the shared `.bubble`; a long message stops short of the other side. */
+:host {
+  max-inline-size: min(85%, 620px);
+}
+
+/* Paragraphs are set apart by a measured space, not the whole blank line they were written with. */
+.paragraph {
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+.paragraph + .paragraph {
+  margin-block-start: 0.65em;
+}

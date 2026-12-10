@@ -2,38 +2,36 @@
   display: flex;
 }
 
+/* Each language answers a touch over a whole control; the language in use is lit in a pill. */
 .option {
-  position: relative;
-  inline-size: 40px;
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--hit);
   block-size: var(--hit);
-  color: var(--ink-muted);
-  font-size: var(--size-ui-small);
-  font-weight: 500;
-  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--size-caption);
+  font-weight: 600;
+  transition: color var(--motion-quick) ease;
 }
 
-/* Underline of the language in use. */
-.option::after {
-  content: '';
-  position: absolute;
-  inset: auto 12px 8px;
-  block-size: 2px;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity var(--motion-quick) ease;
+.option__face {
+  min-inline-size: 36px;
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  transition: background-color var(--motion-quick) ease;
 }
 
 .option--on {
-  color: var(--ink);
-  font-weight: 700;
+  color: var(--text);
+}
+
+.option--on .option__face {
+  background: var(--surface-hover);
 }
 
 @media (hover: hover) {
   .option:not(.option--on):hover {
-    color: var(--ink);
+    color: var(--text);
   }
-}
-
-.option--on::after {
-  opacity: 1;
 }

@@ -1,16 +1,16 @@
 /*
- * The suggestions follow the latest letter, on the side the person writes from: each is drawn
- * as the outline of a message, the shape it takes once it is sent.
+ * The suggestions follow the latest reply, on the side the person writes from, in the light of
+ * the person's own messages: each is one tap from being asked.
  */
 :host {
   align-self: flex-end;
-  max-inline-size: 85%;
+  max-inline-size: min(90%, 620px);
 }
 
 .list {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -20,21 +20,13 @@
 }
 
 .suggestion {
-  --icon-size: 14px;
-  --icon-stroke: 1.8;
-
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
   min-block-size: var(--hit);
-  padding: 10px 14px 10px 11px;
-  border: 1px solid var(--line);
-  border-radius: 16px 16px 4px;
-  background: var(--sheet-wash);
-  font-family: var(--font-reading);
+  padding: 8px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-bubble);
+  background: var(--accent-tint);
   font-size: var(--size-chip);
-  font-style: var(--emphasis-style);
-  line-height: 1.35;
+  line-height: 1.4;
   text-wrap: pretty;
   transition:
     border-color var(--motion-quick) ease,
@@ -43,13 +35,7 @@
 
 @media (hover: hover) {
   .suggestion:hover {
-    border-color: var(--line-dashed);
-    background: var(--sheet);
+    border-color: var(--accent);
+    background: var(--accent-tint-strong);
   }
-}
-
-/* As tall as one line of the question, so that it stands beside the first. */
-.suggestion__mark {
-  block-size: 1lh;
-  color: var(--accent);
 }

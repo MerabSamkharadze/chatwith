@@ -7,26 +7,26 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { InterfaceLanguage } from '../core/i18n/interface-language';
 import { Locale } from '../core/i18n/locale';
 import { PageTitle } from '../core/page-title';
-import { ArchiveLink } from '../shared/archive-link/archive-link';
+import { personaLink } from '../links';
+import { Avatar } from '../shared/avatar/avatar';
 import { FollowEnd, KeepInView } from '../shared/follow-end';
+import { TopBar } from '../shared/top-bar/top-bar';
 import { Composer } from './composer';
-import { ConversationHeader } from './conversation-header';
 import { ConversationStore } from './conversation-store';
-import { Disclaimer } from './disclaimer';
 import { FailureNotice } from './failure-notice';
-import { FirstMessageHandoff } from './first-message-handoff';
 import { FollowUps } from './follow-ups';
-import { Letter } from './letter';
-import { Provenance } from './provenance';
-import { WaitingLine } from './waiting-line';
+import { Message } from './message';
+import { Source } from './source';
+import { Typing } from './typing';
 
 /**
- * A conversation speaks the language it was opened in, whatever the interface language is now;
- * until the conversation has loaded, the screen speaks the interface language.
+ * A chat speaks the language it was opened in, whatever the interface language is now; until
+ * the chat has loaded, the screen speaks the interface language.
  */
 function conversationLocale(): Locale {
   const store = inject(ConversationStore);
@@ -41,21 +41,24 @@ function conversationLocale(): Locale {
   );
 }
 
-/** A conversation with a persona: its letters, the reply in flight and the composer. */
+/**
+ * A chat with a persona: its messages, the reply in flight and the field to write in. The bar
+ * names the persona after the name of the app, as the way back to its chats.
+ */
 @Component({
   selector: 'app-conversation-page',
   imports: [
-    ArchiveLink,
+    Avatar,
     Composer,
-    ConversationHeader,
-    Disclaimer,
     FailureNotice,
     FollowEnd,
     FollowUps,
     KeepInView,
-    Letter,
-    Provenance,
-    WaitingLine,
+    Message,
+    RouterLink,
+    Source,
+    TopBar,
+    Typing,
   ],
   templateUrl: './conversation-page.html',
   styleUrl: './conversation-page.scss',
@@ -69,13 +72,13 @@ export class ConversationPage {
 
   protected readonly store = inject(ConversationStore);
   protected readonly locale = inject(Locale);
+  protected readonly personaPage = computed(() => personaLink(this.personaId()));
 
   constructor() {
-    const handoff = inject(FirstMessageHandoff);
     effect(() => {
       const personaId = this.personaId();
       const conversationId = this.conversationId();
-      untracked(() => this.store.open(personaId, conversationId, handoff.take(conversationId)));
+      untracked(() => this.store.open(personaId, conversationId));
     });
 
     const pageTitle = inject(PageTitle);

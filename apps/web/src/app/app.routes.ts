@@ -5,14 +5,14 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    loadComponent: () => import('./voices/voices-page').then((module) => module.VoicesPage),
+    loadComponent: () => import('./home/home-page').then((module) => module.HomePage),
   },
   {
-    path: 'voices/:personaId',
-    loadComponent: () => import('./profile/profile-page').then((module) => module.ProfilePage),
+    path: 'chat/:personaId',
+    loadComponent: () => import('./persona/persona-page').then((module) => module.PersonaPage),
   },
   {
-    path: 'voices/:personaId/conversations/:conversationId',
+    path: 'chat/:personaId/:conversationId',
     loadComponent: () =>
       import('./conversation/conversation-page').then((module) => module.ConversationPage),
   },

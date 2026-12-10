@@ -58,6 +58,7 @@ function scoreTable(results: readonly ExchangeResult[]): string {
 
 function renderExchange({
   question,
+  greeting,
   replies,
   failure,
   findings,
@@ -67,6 +68,8 @@ function renderExchange({
     `### ${question.id}`,
     '',
     `${question.category}; ${question.mode}; ${question.language}. ${question.lookFor}`,
+    '',
+    quoted('Greeting', greeting),
     '',
   ];
   question.letters.forEach((letter, index) => {

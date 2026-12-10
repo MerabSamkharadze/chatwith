@@ -1,0 +1,24 @@
+@let work = source();
+
+<button
+  type="button"
+  class="opener"
+  [attr.aria-label]="text().source(work.title)"
+  [attr.aria-expanded]="expanded()"
+  (click)="toggle()"
+>
+  <span class="chip">
+    <app-icon class="chip__mark" name="book" />
+    <span class="chip__title">{{ work.title }}</span>
+    <app-icon class="chip__chevron" name="chevron-down" />
+  </span>
+</button>
+@if (expanded()) {
+  <div class="note arrive">
+    <p class="note__kind">
+      <span>{{ text().genres[work.genre] }}</span>
+      <span>{{ work.period }}</span>
+    </p>
+    <p>{{ work.note }}</p>
+  </div>
+}

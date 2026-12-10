@@ -1,13 +1,7 @@
-import type {
-  ChatFailureReason,
-  ConversationMode,
-  Language,
-  SourceDepth,
-  SourceGenre,
-} from '@marginalia/contract';
+import type { ChatFailureReason, Language, SourceGenre } from '@marginalia/contract';
 
 /** Name of the product, the same in every language. */
-export const APP_NAME = 'Marginalia';
+export const APP_NAME = 'Kvali';
 
 /** How a language names itself: in short where space is tight, in full for screen readers. */
 export const LANGUAGE_NAMES: Record<Language, { short: string; full: string }> = {
@@ -16,83 +10,59 @@ export const LANGUAGE_NAMES: Record<Language, { short: string; full: string }> =
 };
 
 /**
- * Names of the months in Georgian, January first. Browsers do not all carry Georgian dates
- * (Chrome falls back to English), so Georgian dates are written from these.
+ * Short names of the months in Georgian, January first. Browsers do not all carry Georgian
+ * dates (Chrome falls back to English), so Georgian dates are written from these.
  */
 const GEORGIAN_MONTHS = [
-  'იანვარი',
-  'თებერვალი',
-  'მარტი',
-  'აპრილი',
-  'მაისი',
-  'ივნისი',
-  'ივლისი',
-  'აგვისტო',
-  'სექტემბერი',
-  'ოქტომბერი',
-  'ნოემბერი',
-  'დეკემბერი',
+  'იან',
+  'თებ',
+  'მარ',
+  'აპრ',
+  'მაი',
+  'ივნ',
+  'ივლ',
+  'აგვ',
+  'სექ',
+  'ოქტ',
+  'ნოე',
+  'დეკ',
 ] as const;
 
-/** An English date with its time, e.g. "December 9 at 9:33 PM". */
-const ENGLISH_DATE_TIME: Intl.DateTimeFormatOptions = {
-  day: 'numeric',
-  month: 'long',
-  hour: 'numeric',
-  minute: '2-digit',
-};
+/** An English time of day, e.g. "9:33 PM". */
+const ENGLISH_TIME: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
 
-/** How a conversation mode is named; `lifespan` is the persona's years, e.g. "1837–1907". */
-interface ModeText {
-  title: string;
-  /** Second line of the mode on the profile. */
-  hint: (lifespan: string) => string;
-  /** Line under the name while a conversation in this mode is open. */
-  status: (lifespan: string) => string;
-}
+/** An English date, e.g. "Dec 9". */
+const ENGLISH_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
 /** Every piece of interface text, in one language. */
 export interface UiText {
   languageSwitch: string;
   loading: string;
   loadFailed: string;
-  /** A moment in local time: day, month and time, with the year when `withYear` is set. */
-  dateTime: (moment: Date, withYear: boolean) => string;
+  /** A time of day in local time. */
+  time: (moment: Date) => string;
+  /** A day in local time, with the year when `withYear` is set. */
+  date: (moment: Date, withYear: boolean) => string;
 
-  archive: string;
-  voicesTitle: string;
-  voicesEmpty: string;
-  openProfile: string;
-  preparing: string;
+  homeTitle: string;
+  personasEmpty: string;
+  soon: string;
 
   personaMissing: string;
-  stampKind: string;
-  stampSimulation: string;
-  mannerLabel: string;
-  sourcesLabel: string;
-  depth: Record<SourceDepth, string>;
-  modeLabel: string;
-  modes: Record<ConversationMode, ModeText>;
-  startersLabel: string;
-  conversationsLabel: string;
-  messageCount: (count: number) => string;
-  deleteConversation: string;
+  newChat: string;
+  newChatFailed: string;
+  chats: string;
+  deleteChat: string;
   deleteQuestion: string;
   deleteCancel: string;
   deleteConfirm: string;
   deleteFailed: string;
-  start: string;
-  startFailed: string;
-  preparingNote: string;
 
-  backToProfile: string;
-  conversationMissing: string;
-  conversationLanguage: (language: string) => string;
-  writing: string;
+  chatMissing: string;
+  /** Said in place of the dots while `name` writes a reply. */
+  writing: (name: string) => string;
   disclaimer: string;
-  disclaimerMore: string;
   source: (title: string) => string;
-  toneOnly: string;
   genres: Record<SourceGenre, string>;
   followUps: string;
   messageField: string;
@@ -107,62 +77,30 @@ export const UI_TEXT: Record<Language, UiText> = {
     languageSwitch: 'ენა',
     loading: 'იტვირთება…',
     loadFailed: 'ვერ ჩაიტვირთა. შეამოწმეთ კავშირი და განაახლეთ გვერდი.',
-    dateTime: (moment, withYear) => {
+    time: (moment) => `${moment.getHours()}:${String(moment.getMinutes()).padStart(2, '0')}`,
+    date: (moment, withYear) => {
       const year = withYear ? ` ${moment.getFullYear()}` : '';
-      const minutes = String(moment.getMinutes()).padStart(2, '0');
-      return `${moment.getDate()} ${GEORGIAN_MONTHS[moment.getMonth()]}${year}, ${moment.getHours()}:${minutes}`;
+      return `${moment.getDate()} ${GEORGIAN_MONTHS[moment.getMonth()]}${year}`;
     },
 
-    archive: 'არქივი',
-    voicesTitle: 'ვისთან ისაუბრებთ?',
-    voicesEmpty: 'არქივი ჯერ ცარიელია.',
-    openProfile: 'გაცნობა',
-    preparing: 'მზადდება',
+    homeTitle: 'ვის ესაუბრებით?',
+    personasEmpty: 'პერსონები ჯერ არ არის.',
+    soon: 'მალე',
 
-    personaMissing: 'ასეთი პიროვნება არქივში არ არის.',
-    stampKind: 'ისტორიული',
-    stampSimulation: 'AI სიმულაცია',
-    mannerLabel: 'მანერა',
-    sourcesLabel: 'წყაროები',
-    depth: {
-      rich: 'მდიდარი წყაროები',
-      moderate: 'საშუალო წყაროები',
-      thin: 'მწირი წყაროები',
-    },
-    modeLabel: 'ეპოქის რეჟიმი',
-    modes: {
-      observer: {
-        title: 'დღეს',
-        hint: () => 'მისი ხედვით',
-        status: () => 'ეპოქა: დღეს',
-      },
-      his_era: {
-        title: 'მისი ეპოქა',
-        hint: (lifespan) => `${lifespan} წლებიდან`,
-        status: (lifespan) => `ეპოქა: ${lifespan}`,
-      },
-    },
-    startersLabel: 'დაიწყეთ კითხვით',
-    conversationsLabel: 'თქვენი საუბრები',
-    messageCount: (count) => `${count} წერილი`,
-    deleteConversation: 'საუბრის წაშლა',
+    personaMissing: 'ასეთი პერსონა ვერ მოიძებნა.',
+    newChat: 'ახალი ჩატი',
+    newChatFailed: 'ჩატი ვერ გაიხსნა. სცადეთ თავიდან.',
+    chats: 'ჩატები',
+    deleteChat: 'ჩატის წაშლა',
     deleteQuestion: 'წაიშალოს სამუდამოდ?',
     deleteCancel: 'გაუქმება',
     deleteConfirm: 'წაშლა',
-    deleteFailed: 'საუბარი ვერ წაიშალა. სცადეთ თავიდან.',
-    start: 'საუბრის დაწყება',
-    startFailed: 'საუბრის დაწყება ვერ მოხერხდა. სცადეთ თავიდან.',
-    preparingNote: 'ჯერ წყაროებიდან იკრიბება. შემოწმების შემდეგ გაიხსნება.',
+    deleteFailed: 'ჩატი ვერ წაიშალა. სცადეთ თავიდან.',
 
-    backToProfile: 'პროფილზე დაბრუნება',
-    conversationMissing: 'ეს საუბარი ვერ მოიძებნა.',
-    conversationLanguage: (language) => `საუბრის ენა: ${language}`,
-    writing: 'წერს…',
-    disclaimer: 'AI სიმულაცია · არა ზუსტი ციტატები',
-    disclaimerMore:
-      'პასუხებს AI ქმნის მისი ნაწერებისა და მის შესახებ წყაროების მიხედვით. ეს მისი სიტყვები არ არის და შეიძლება შეცდომებს შეიცავდეს.',
+    chatMissing: 'ეს ჩატი ვერ მოიძებნა.',
+    writing: (name) => `${name} წერს…`,
+    disclaimer: 'პასუხებს AI წერს და შეიძლება შეცდეს.',
     source: (title) => `წყარო: ${title}`,
-    toneOnly: 'კონკრეტულ ტექსტს არ ეყრდნობა — მხოლოდ ტონს.',
     genres: {
       poem: 'ლექსი',
       long_poem: 'პოემა',
@@ -190,62 +128,31 @@ export const UI_TEXT: Record<Language, UiText> = {
     languageSwitch: 'Language',
     loading: 'Loading…',
     loadFailed: 'Could not load. Check your connection and refresh the page.',
-    dateTime: (moment, withYear) =>
+    time: (moment) => new Intl.DateTimeFormat('en', ENGLISH_TIME).format(moment),
+    date: (moment, withYear) =>
       new Intl.DateTimeFormat(
         'en',
-        withYear ? { ...ENGLISH_DATE_TIME, year: 'numeric' } : ENGLISH_DATE_TIME,
+        withYear ? { ...ENGLISH_DATE, year: 'numeric' } : ENGLISH_DATE,
       ).format(moment),
 
-    archive: 'Archive',
-    voicesTitle: 'Who will you talk to?',
-    voicesEmpty: 'The archive is empty for now.',
-    openProfile: 'View profile',
-    preparing: 'In preparation',
+    homeTitle: 'Who would you like to talk to?',
+    personasEmpty: 'No personas yet.',
+    soon: 'Soon',
 
-    personaMissing: 'There is no such person in the archive.',
-    stampKind: 'Historical',
-    stampSimulation: 'AI simulation',
-    mannerLabel: 'Voice',
-    sourcesLabel: 'Sources',
-    depth: {
-      rich: 'Rich sources',
-      moderate: 'Moderate sources',
-      thin: 'Thin sources',
-    },
-    modeLabel: 'Era mode',
-    modes: {
-      observer: {
-        title: 'Today',
-        hint: () => 'Through his eyes',
-        status: () => 'Era: today, his mind',
-      },
-      his_era: {
-        title: 'His era',
-        hint: (lifespan) => `Speaking from ${lifespan}`,
-        status: (lifespan) => `Era: ${lifespan}`,
-      },
-    },
-    startersLabel: 'Try asking',
-    conversationsLabel: 'Your conversations',
-    messageCount: (count) => (count === 1 ? '1 letter' : `${count} letters`),
-    deleteConversation: 'Delete conversation',
+    personaMissing: 'This persona could not be found.',
+    newChat: 'New chat',
+    newChatFailed: 'The chat could not be opened. Please try again.',
+    chats: 'Chats',
+    deleteChat: 'Delete chat',
     deleteQuestion: 'Delete it for good?',
     deleteCancel: 'Cancel',
     deleteConfirm: 'Delete',
-    deleteFailed: 'The conversation could not be deleted. Please try again.',
-    start: 'Begin the conversation',
-    startFailed: 'The conversation could not be started. Please try again.',
-    preparingNote: 'Still being assembled from its sources. It opens once it has been checked.',
+    deleteFailed: 'The chat could not be deleted. Please try again.',
 
-    backToProfile: 'Back to profile',
-    conversationMissing: 'This conversation could not be found.',
-    conversationLanguage: (language) => `Conversation language: ${language}`,
-    writing: 'writing…',
-    disclaimer: 'AI simulation · not exact quotes',
-    disclaimerMore:
-      'Replies are generated by AI from this person’s writing and from sources about them. They are not real quotes and can contain mistakes.',
+    chatMissing: 'This chat could not be found.',
+    writing: (name) => `${name} is typing…`,
+    disclaimer: 'Replies are written by AI and can be wrong.',
     source: (title) => `Source: ${title}`,
-    toneOnly: 'Not tied to one text — tone only.',
     genres: {
       poem: 'Poem',
       long_poem: 'Long poem',

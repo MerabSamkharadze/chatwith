@@ -1,0 +1,54 @@
+:host {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: clamp(32px, 10vh, 112px) var(--gutter) 48px;
+}
+
+.title {
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+$tile-width: 220px;
+$tiles-gap: 16px;
+$tiles-per-row: 4;
+
+/*
+ * The tiles wrap in rows of at most four that stay centred, so that one persona stands in the
+ * middle and more fill out around it. Where two tiles of the full width do not fit side by side,
+ * as on a phone, two share a row at half its width each.
+ */
+.personas {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $tiles-gap;
+  inline-size: 100%;
+  max-inline-size: $tiles-per-row * $tile-width + ($tiles-per-row - 1) * $tiles-gap;
+}
+
+.personas__place {
+  flex: 0 0 calc((100% - #{$tiles-gap}) / 2);
+  display: flex;
+}
+
+@container (min-inline-size: #{2 * $tile-width + $tiles-gap}) {
+  .personas__place {
+    flex-basis: $tile-width;
+  }
+}
