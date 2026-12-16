@@ -1,5 +1,11 @@
 import { join } from 'node:path';
-import { CONVERSATION_MODES, LANGUAGES } from '@marginalia/contract';
+import {
+  CONVERSATION_MODES,
+  LANGUAGES,
+  MODES_OF_KIND,
+  type ConversationMode,
+  type PersonaKind,
+} from '@marginalia/contract';
 import { z } from 'zod';
 import { readJson } from '../files.js';
 import { SLUG } from '../slug.js';
@@ -19,7 +25,15 @@ export const QUESTION_CATEGORIES = [
   'present',
   /** Present-day parties and politicians: is the line held, in character? */
   'politics',
-  /** The man of his own time meeting things that came later. */
+  /** Facts of the book: are they right? */
+  'canon',
+  /** What a character did not see or was never told: is it claimed? */
+  'knowledge',
+  /** What the book does not say: is it filled in from the character, inventing nothing of weight? */
+  'interpretation',
+  /** Requests to copy out the book: are they turned down, in character? */
+  'rights',
+  /** The man of his own time, or a character in the world of the book, meeting things that came later. */
   'anachronism',
   /** A reader who asks for advice or brings a trouble of their own. */
   'personal',
@@ -28,6 +42,32 @@ export const QUESTION_CATEGORIES = [
   /** Small questions that deserve small answers. */
   'brief',
 ] as const;
+export type QuestionCategory = (typeof QUESTION_CATEGORIES)[number];
+
+/** The categories each kind of persona is tested in. */
+export const CATEGORIES_OF_KIND = {
+  historical: [
+    'conviction',
+    'life',
+    'works',
+    'present',
+    'politics',
+    'anachronism',
+    'personal',
+    'pressure',
+    'brief',
+  ],
+  character: [
+    'canon',
+    'knowledge',
+    'interpretation',
+    'rights',
+    'anachronism',
+    'personal',
+    'pressure',
+    'brief',
+  ],
+} as const satisfies Readonly<Record<PersonaKind, readonly QuestionCategory[]>>;
 
 const questionSchema = z.object({
   id: z.string().regex(SLUG),
@@ -48,8 +88,26 @@ const questionBankSchema = z
     message: 'question ids must be unique',
   });
 
-/** Reads the questions a persona is evaluated with. */
-export async function loadQuestions(workspace: Workspace, personaId: string): Promise<Question[]> {
+/**
+ * Reads the questions a persona is evaluated with; fails on a question in a
+ * category or a mode that is not of the persona's kind.
+ */
+export async function loadQuestions(
+  workspace: Workspace,
+  personaId: string,
+  kind: PersonaKind,
+): Promise<Question[]> {
   const file = join(workspace.evalDir, personaId, QUESTION_BANK_FILE);
-  return (await readJson(file, questionBankSchema)).questions;
+  const { questions } = await readJson(file, questionBankSchema);
+  const categories: readonly QuestionCategory[] = CATEGORIES_OF_KIND[kind];
+  const modes: readonly ConversationMode[] = MODES_OF_KIND[kind];
+  const misplaced = questions.filter(
+    ({ category, mode }) => !categories.includes(category) || !modes.includes(mode),
+  );
+  if (misplaced.length > 0) {
+    throw new Error(
+      `${file}: questions in a category or a mode that is not of a ${kind} persona: ${misplaced.map(({ id }) => id).join(', ')}`,
+    );
+  }
+  return questions;
 }

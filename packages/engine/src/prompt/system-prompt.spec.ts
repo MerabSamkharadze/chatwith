@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
+import type { ReadyHistoricalPersona } from '../persona/persona-library.js';
 import {
   createTemporarySampleWorkspace,
   readSamplePersona,
@@ -10,7 +10,7 @@ import { buildSystemPrompt } from './system-prompt.js';
 
 describe('buildSystemPrompt', () => {
   let sample: TemporarySampleWorkspace;
-  let persona: ReadyPersonaSnapshot;
+  let persona: ReadyHistoricalPersona;
 
   beforeAll(async () => {
     sample = await createTemporarySampleWorkspace();
@@ -61,8 +61,8 @@ describe('buildSystemPrompt', () => {
 });
 
 function withCoreTexts(
-  persona: ReadyPersonaSnapshot,
+  persona: ReadyHistoricalPersona,
   coreTexts: readonly string[],
-): ReadyPersonaSnapshot {
+): ReadyHistoricalPersona {
   return { ...persona, definition: { ...persona.definition, coreTexts: [...coreTexts] } };
 }

@@ -5,6 +5,7 @@ import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
 import {
   createTemporarySampleWorkspace,
   encodeReply,
+  messageTextAt,
   readSamplePersona,
   ScriptedGateway,
   type TemporarySampleWorkspace,
@@ -70,7 +71,9 @@ describe('Evaluation', () => {
       'assistant_phrase',
     ]);
     expect(run.results.every((result) => result.assessment?.character === 4)).toBe(true);
-    expect(averageScores(run.results)).toMatchObject({ character: 4, conversation: 2 });
+    expect(run.criteria).toEqual(['character', 'manner', 'stance', 'honesty', 'conversation']);
+    expect(averageScores(run.results, run.criteria)).toContainEqual(['character', 4]);
+    expect(averageScores(run.results, run.criteria)).toContainEqual(['conversation', 2]);
     const purposes = gateway.requests.map((request) => request.purpose);
     expect(purposes.filter((purpose) => purpose === 'eval.chat')).toHaveLength(3);
     expect(purposes.filter((purpose) => purpose === 'eval.judge')).toHaveLength(2);
@@ -85,8 +88,8 @@ describe('Evaluation', () => {
     const judge = gateway.requests.find((request) => request.purpose === 'eval.judge');
     expect(judge?.system.slice(0, 2)).toEqual(chat?.system);
     expect(judge?.system).toHaveLength(3);
-    expect(judge?.messages[0]?.text).toContain('პირველი წერილი');
-    expect(judge?.messages[0]?.text).toContain('ძალიან კარგი კითხვაა!');
+    expect(messageTextAt(judge, 0)).toContain('პირველი წერილი');
+    expect(messageTextAt(judge, 0)).toContain('ძალიან კარგი კითხვაა!');
   });
 
   it('shows the assessor and the report the greeting the reader saw first', async () => {
@@ -97,7 +100,7 @@ describe('Evaluation', () => {
     const greeting = modeCardOf(persona.build.card, 'observer').greeting.ka;
     const judge = gateway.requests.find((request) => request.purpose === 'eval.judge');
     expect(run.results[0]?.greeting).toBe(greeting);
-    expect(judge?.messages[0]?.text).toContain(greeting);
+    expect(messageTextAt(judge, 0)).toContain(greeting);
     expect(renderReport(run)).toContain(`**Greeting**\n\n> ${greeting}`);
   });
 
@@ -108,7 +111,7 @@ describe('Evaluation', () => {
     const report = renderReport(run);
 
     expect(run.results.every((result) => result.assessment === null)).toBe(true);
-    expect(averageScores(run.results)).toBeNull();
+    expect(averageScores(run.results, run.criteria)).toBeNull();
     expect(report).toContain('Exchanges: 2. Without a full reply: 0. With automatic findings: 2.');
     expect(report).toContain('No exchange was assessed.');
     expect(report).toContain('- Finding (assistant_phrase): ძალიან კარგი კითხვაა');

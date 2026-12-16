@@ -15,10 +15,12 @@
 </button>
 @if (expanded()) {
   <div class="note arrive">
-    <p class="note__kind">
-      <span>{{ text().genres[work.genre] }}</span>
-      <span>{{ work.period }}</span>
-    </p>
+    @if (writing(); as writing) {
+      <p class="note__kind">
+        <span>{{ text().genres[writing.genre] }}</span>
+        <span>{{ writing.period }}</span>
+      </p>
+    }
     <p>{{ work.note }}</p>
   </div>
 }

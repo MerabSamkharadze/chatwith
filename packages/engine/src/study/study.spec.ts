@@ -2,11 +2,12 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeText } from '../files.js';
 import { ModelUnavailableError } from '../model/model-error.js';
-import type { ModelRequest } from '../model/model-request.js';
-import { isReady, PersonaLibrary, type PersonaSnapshot } from '../persona/persona-library.js';
+import { messageText, type ModelRequest } from '../model/model-request.js';
+import { isReady, PersonaLibrary, type HistoricalPersona } from '../persona/persona-library.js';
 import { personaPaths } from '../persona/persona-paths.js';
 import {
   createTemporarySampleWorkspace,
+  readSampleHistorical,
   SAMPLE_LETTER_ID,
   SAMPLE_PERSONA_ID,
   ScriptedGateway,
@@ -79,19 +80,19 @@ function studying(request: ModelRequest): string {
 function askedFor(gateway: ScriptedGateway, purpose: string): string[] {
   return gateway.requests
     .filter((request) => request.purpose === purpose)
-    .map((request) => request.messages.map((message) => message.text).join('\n'));
+    .map((request) => request.messages.map(messageText).join('\n'));
 }
 
 describe('Study', () => {
   let sample: TemporarySampleWorkspace;
   let library: PersonaLibrary;
-  let persona: PersonaSnapshot;
+  let persona: HistoricalPersona;
   let gateway: ScriptedGateway;
 
   beforeEach(async () => {
     sample = await createTemporarySampleWorkspace({ ready: false });
     library = new PersonaLibrary(sample.workspace);
-    persona = await library.get(SAMPLE_PERSONA_ID);
+    persona = await readSampleHistorical(sample.workspace);
     gateway = new ScriptedGateway(studying);
   });
 
@@ -103,10 +104,10 @@ describe('Study', () => {
     expect(unread).toHaveLength(persona.corpus.documents.length);
 
     const result = await study.read(unread);
-    const reports = await study.writeFacetReports();
-    const unverified = await study.writeProfile();
-    const exemplars = await study.selectExemplars();
-    await study.writeCard();
+    const reports = await study.steps.writeFacetReports();
+    const unverified = await study.steps.writeProfile();
+    const exemplars = await study.steps.selectExemplars();
+    await study.steps.writeCard();
 
     expect(result).toEqual({ read: 2, dropped: 6, failures: [] });
     expect(reports).toEqual({ written: 1, unverified: [], failures: [] });
@@ -134,8 +135,8 @@ describe('Study', () => {
     const study = await Study.begin(gateway, sample.workspace, persona);
     await study.read(await study.unread());
 
-    await study.writeFacetReports();
-    const again = await study.writeFacetReports();
+    await study.steps.writeFacetReports();
+    const again = await study.steps.writeFacetReports();
 
     const [asked, ...others] = askedFor(gateway, 'study.facet');
     expect(others).toEqual([]);
@@ -149,9 +150,9 @@ describe('Study', () => {
   it('writes the character study from the reports, not from the observations', async () => {
     const study = await Study.begin(gateway, sample.workspace, persona);
     await study.read(await study.unread());
-    await study.writeFacetReports();
+    await study.steps.writeFacetReports();
 
-    await study.writeProfile();
+    await study.steps.writeProfile();
 
     const [asked] = askedFor(gateway, 'study.profile');
     expect(asked).toContain('<report facet="manner" part="1 of 1">');
@@ -167,7 +168,7 @@ describe('Study', () => {
     const study = await Study.begin(busy, sample.workspace, persona);
     await study.read(await study.unread());
 
-    const reports = await study.writeFacetReports();
+    const reports = await study.steps.writeFacetReports();
 
     expect(reports).toEqual({
       written: 0,
@@ -175,16 +176,16 @@ describe('Study', () => {
       failures: [{ facet: 'manner', part: 1, reason: 'busy' }],
     });
     expect(await study.status()).toMatchObject({ facetReports: false });
-    await expect(study.writeProfile()).rejects.toThrow('has no report on manner');
+    await expect(study.steps.writeProfile()).rejects.toThrow('has no report on manner');
   });
 
   it('chooses the passages one register at a time', async () => {
     const study = await Study.begin(gateway, sample.workspace, persona);
     await study.read(await study.unread());
-    await study.writeFacetReports();
-    await study.writeProfile();
+    await study.steps.writeFacetReports();
+    await study.steps.writeProfile();
 
-    await study.selectExemplars();
+    await study.steps.selectExemplars();
 
     const [asked, ...others] = askedFor(gateway, 'study.exemplars');
     expect(others).toEqual([]);
@@ -202,7 +203,7 @@ describe('Study', () => {
 
     expect(unread).toHaveLength(persona.corpus.documents.length - 1);
     expect(await resumed.status()).toMatchObject({ unread: 1, facetReports: false });
-    await expect(resumed.writeFacetReports()).rejects.toThrow('have not been read yet');
+    await expect(resumed.steps.writeFacetReports()).rejects.toThrow('have not been read yet');
   });
 
   it('keeps the notes of an earlier build and reads only what has changed since', async () => {
@@ -211,7 +212,7 @@ describe('Study', () => {
     const { corpusDir } = personaPaths(sample.workspace, SAMPLE_PERSONA_ID);
     const letter = persona.corpus.get(SAMPLE_LETTER_ID);
     await writeText(join(corpusDir, letter.file), 'წერილი შეიცვალა.');
-    const changed = await library.get(SAMPLE_PERSONA_ID);
+    const changed = await readSampleHistorical(sample.workspace);
 
     const toRead = await partsToRead(sample.workspace, changed);
     const second = await Study.begin(gateway, sample.workspace, changed, new Date('2026-01-02'));

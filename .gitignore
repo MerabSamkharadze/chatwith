@@ -27,6 +27,10 @@ coverage/
 /personas/*/builds/*/facets/
 /corpus/inbox/*
 !/corpus/inbox/.gitkeep
+# Books whose characters can be talked to. A book may be under copyright, and the
+# reading of a book quotes it at length, so only the README is committed.
+/works/*
+!/works/README.md
 
 # Editors and OS
 .idea/

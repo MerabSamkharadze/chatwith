@@ -34,7 +34,9 @@ distinction in any change to the scrolling.
 
 1. `pnpm --filter @marginalia/web test` and `pnpm --filter @marginalia/web run build`.
 2. Look at the change in the browser at 390, 430 and 1440 pixels wide, in Georgian and in English.
-   The dev server listens on `0.0.0.0:4200`.
+   The dev server listens on `0.0.0.0:4200`. It does not pre-bundle `@marginalia/contract`
+   (`prebundle` in `angular.json`), so a rebuilt contract reaches the browser without a stale
+   cache.
 3. A screen or feature that readers will see is proposed to the owner before it is built. The
    design it started from is a starting point, not a limit: build what the product needs in the
    app's own visual language.

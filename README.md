@@ -1,13 +1,14 @@
 # Kvali
 
 Written conversations with reconstructions of people from history, made by a language model from
-what those people left in writing. The repository and its packages (`@marginalia/*`) keep the
-project's working name, Marginalia.
+what those people left in writing, and of characters of books, made from the book. The repository
+and its packages (`@marginalia/*`) keep the project's working name, Marginalia.
 
-The first voice is Ilia Chavchavadze (1837–1907). This stage of the project asks one question: how
-faithfully can a character be rebuilt from a corpus? The measure is not whether the replies quote
-him, but whether they answer as he would: with his convictions, his temper and his way with a
-sentence.
+The first voice is Ilia Chavchavadze (1837–1907). The question is how faithfully a character can
+be rebuilt from what was written. The measure is not whether the replies quote him, but whether
+they answer as he would: with his convictions, his temper and his way with a sentence. The first
+characters of books are Dr Watson of _A Study in Scarlet_ and Luarsab of Ilia's
+„კაცია-ადამიანი?!".
 
 A reconstruction is not the person. Every reply is written by a model (Claude), and the
 reconstruction says so when a reader sincerely asks.
@@ -29,9 +30,23 @@ reconstruction says so when a reader sincerely asks.
    quotations, assistant phrases, markup and wrong length; a second model call assesses character,
    manner, stance, honesty and conversation.
 
-A persona speaks in one of two modes. As an **observer** it speaks from today: it has watched the
-world since its death and knows what is generally known, and keeps the convictions it had in life.
-In **its own time** it knows nothing of what came after.
+A person from history speaks in one of two modes. As an **observer** it speaks from today: it has
+watched the world since its death and knows what is generally known, and keeps the convictions it
+had in life. In **its own time** it knows nothing of what came after.
+
+A **character of a book** is made the same way from a different source:
+
+1. **Book.** The text is cut into chapters (`works/<id>/`, see [works/README.md](works/README.md)).
+2. **Study of the book.** The model reads each chapter once, for all its characters: what happens,
+   who speaks, what is said of whom. Every piece of evidence and every line is checked against the
+   chapter word for word. One more call makes the cast. A second character of the same book needs
+   no second reading.
+3. **Build of a character.** Reports, a character study, passages and a card, made from the notes
+   on that character, as for a person from history.
+4. **Conversation.** The standing prompt holds the study, the character's lines and a map of the
+   book; to state a particular of the book, the model opens a chapter or searches the book with
+   two tools. The book is canon, the character fills only its silences, quotes it briefly and
+   speaks from its own world, after the story.
 
 ## Layout
 
@@ -42,9 +57,10 @@ In **its own time** it knows nothing of what came after.
 | `packages/contract` | Shapes exchanged between the API and its clients                             |
 | `packages/engine`   | The persona engine: corpus, study, prompt, conversation, evaluation, and CLI |
 | `corpus/<persona>`  | Source texts and their manifest ([sources and licences](corpus/README.md))   |
+| `works/<work>`      | Books and the study of each (not in git; [the format](works/README.md))      |
 | `personas/<id>`     | `persona.json`, `chronicle.md`, and the builds made by the study             |
 | `eval/<persona>`    | The question bank of the evaluation                                          |
-| `scripts`           | Building the corpus from its sources                                         |
+| `scripts`           | Building the corpus from its sources, and preparing the text of a book       |
 | `data`              | Conversations, the usage ledger and evaluation runs (not in git)             |
 
 ## Requirements
@@ -120,15 +136,19 @@ placeholders and nothing is spent.
 
 `pnpm engine` lists them. The model is Claude Opus 5.5 throughout.
 
-| Command                                  | Calls the model | Costs money           |
-| ---------------------------------------- | --------------- | --------------------- |
-| `pnpm engine corpus <persona>`           | no              | no                    |
-| `pnpm engine study <persona> --estimate` | counts tokens   | no                    |
-| `pnpm engine study <persona>`            | yes             | yes: the largest cost |
-| `pnpm engine activate <persona> <build>` | no              | no                    |
-| `pnpm engine prompt <persona>`           | counts tokens   | no                    |
-| `pnpm engine eval <persona>`             | yes             | yes                   |
-| `pnpm engine usage`                      | no              | no                    |
+| Command                                    | Calls the model | Costs money           |
+| ------------------------------------------ | --------------- | --------------------- |
+| `pnpm engine corpus <persona>`             | no              | no                    |
+| `pnpm engine work add <work> <file>`       | no              | no                    |
+| `pnpm engine work <work>`                  | no              | no                    |
+| `pnpm engine book-study <work> --estimate` | counts tokens   | no                    |
+| `pnpm engine book-study <work>`            | yes             | yes: reads the book   |
+| `pnpm engine study <persona> --estimate`   | counts tokens   | no                    |
+| `pnpm engine study <persona>`              | yes             | yes: the largest cost |
+| `pnpm engine activate <persona> <build>`   | no              | no                    |
+| `pnpm engine prompt <persona>`             | counts tokens   | no                    |
+| `pnpm engine eval <persona>`               | yes             | yes                   |
+| `pnpm engine usage`                        | no              | no                    |
 
 Every model call is written to `data/usage.jsonl` with its tokens and its price, and
 `pnpm engine usage` adds them up by purpose. Conversations in the web client are in the same ledger
@@ -160,3 +180,7 @@ Tests never call the model: they run over the sample voice and a scripted stand-
 Put new files for a persona into `corpus/inbox/` and see [corpus/README.md](corpus/README.md) for
 how a text becomes a document of the corpus. The texts of a corpus stay on the machine that built
 it: the repository holds the script and the list of works, not the works.
+
+A book is added as [works/README.md](works/README.md) describes, and a character of it is a
+`personas/<id>/persona.json` with `"kind": "character"`, the book's id and the character's id in
+the cast (`personas/watson/persona.json` is one).

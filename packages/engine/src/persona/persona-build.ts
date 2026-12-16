@@ -31,16 +31,19 @@ const modeCardSchema = z.object({
   starters: z.array(localizedTextSchema).min(1),
 });
 
-/** The part of a voice's public card that is written from its profile. */
+/**
+ * The part of a voice's public card that is written from its profile. Whether
+ * it describes the modes of its kind of persona is checked with `coversModes`.
+ */
 export const builtCardSchema = z
   .object({
     essence: localizedTextSchema,
     voice: localizedTextSchema,
     sources: localizedTextSchema,
     waitingLines: z.array(localizedTextSchema).min(1),
-    modes: z.array(modeCardSchema),
+    modes: z.array(modeCardSchema).min(1),
   })
-  .refine(coversEveryModeOnce, { message: 'card must describe every conversation mode once' });
+  .refine(describesEachModeOnce, { message: 'card must describe no mode twice' });
 export type BuiltCard = z.infer<typeof builtCardSchema>;
 
 /** The part of a card that belongs to one conversation mode. */
@@ -50,18 +53,34 @@ export function modeCardOf(card: BuiltCard, mode: ConversationMode): BuiltCard['
   return modeCard;
 }
 
-function coversEveryModeOnce(card: { modes: { mode: ConversationMode }[] }): boolean {
-  const modes = card.modes.map((entry) => entry.mode);
+/** Whether a card describes exactly these modes, in this order: the main one first. */
+export function coversModes(card: BuiltCard, modes: readonly ConversationMode[]): boolean {
+  const described = card.modes.map((entry) => entry.mode);
   return (
-    modes.length === CONVERSATION_MODES.length &&
-    CONVERSATION_MODES.every((mode) => modes.includes(mode))
+    described.length === modes.length && modes.every((mode, index) => described[index] === mode)
   );
 }
+
+function describesEachModeOnce(card: { modes: { mode: ConversationMode }[] }): boolean {
+  const modes = card.modes.map((entry) => entry.mode);
+  return new Set(modes).size === modes.length;
+}
+
+/** What one chapter of a book holds, as the standing prompt of its characters shows it. */
+export const chapterSummarySchema = z.object({
+  chapterId: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string(),
+});
+export type ChapterSummary = z.infer<typeof chapterSummarySchema>;
 
 export const buildManifestSchema = z.object({
   id: z.string().min(1),
   createdAt: z.iso.datetime(),
-  /** Fingerprint of the corpus the build was studied from. */
+  /**
+   * Fingerprint of the material the build was studied from: the corpus of a
+   * person from history, or the study of the book of a character.
+   */
   corpusFingerprint: z.string().min(1),
   model: z.string().min(1),
 });
@@ -74,4 +93,9 @@ export interface PersonaBuild {
   profile: string;
   exemplars: Exemplar[];
   card: BuiltCard;
+}
+
+/** The build of a character of a book, which also holds what each chapter of the book tells. */
+export interface CharacterBuild extends PersonaBuild {
+  map: ChapterSummary[];
 }

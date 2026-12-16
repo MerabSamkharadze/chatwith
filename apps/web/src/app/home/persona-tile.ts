@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { Persona } from '@marginalia/contract';
 
 import { Locale } from '../core/i18n/locale';
-import { lifespanOf } from '../core/lifespan';
+import { originOf } from '../core/origin';
 import { personaLink } from '../links';
 import { Avatar } from '../shared/avatar/avatar';
 
@@ -25,5 +25,7 @@ export class PersonaTile {
   protected readonly ready = computed(() => this.persona().status === 'ready');
   /** No link while the persona is prepared: the tile is then no link at all. */
   protected readonly link = computed(() => (this.ready() ? personaLink(this.persona().id) : null));
-  protected readonly lifespan = computed(() => lifespanOf(this.persona()));
+  protected readonly origin = computed(() =>
+    originOf(this.persona(), (value) => this.locale.pick(value)),
+  );
 }

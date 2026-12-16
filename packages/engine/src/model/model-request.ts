@@ -16,10 +16,65 @@ export interface SystemBlock {
   endsCachedPrefix?: boolean;
 }
 
-export interface ModelMessage {
+export interface TextMessage {
   /** `system` carries instructions that belong to one point of the conversation. */
   role: 'user' | 'assistant' | 'system';
   text: string;
+}
+
+/** A tool the model may call while it works out a reply. */
+export interface ToolDefinition {
+  name: string;
+  /** What the tool does and when to use it, for the model. */
+  description: string;
+  /** The shape of the arguments. */
+  input: z.ZodObject;
+}
+
+/** The tools of a request. */
+export interface ToolSet {
+  definitions: readonly ToolDefinition[];
+  /** When false the model may not call them on this request, so it has to answer. */
+  callable: boolean;
+}
+
+/** One call of a tool, as the model asked for it. */
+export interface ToolCall {
+  id: string;
+  name: string;
+  input: unknown;
+}
+
+/** What a tool gave back for one call. */
+export interface ToolResult {
+  callId: string;
+  content: string;
+  /** The call could not be carried out; `content` says why. */
+  failed: boolean;
+}
+
+/**
+ * A step in which the model called tools, and what they gave back. `modelContent` is
+ * the model's turn exactly as the service returned it, its reasoning included: it is
+ * opaque to the engine and goes back word for word, as the service requires.
+ */
+export interface ToolStep {
+  modelContent: readonly unknown[];
+  results: readonly ToolResult[];
+}
+
+/** A tool step in the conversation: the model's turn, then a turn with the results. */
+export interface ToolStepMessage {
+  role: 'tools';
+  step: ToolStep;
+}
+
+export type ModelMessage = TextMessage | ToolStepMessage;
+
+/** The words a message carries: for a tool step, what the tools gave back. */
+export function messageText(message: ModelMessage): string {
+  if (message.role !== 'tools') return message.text;
+  return message.step.results.map((result) => result.content).join('\n');
 }
 
 /** Prompt caching of one request. */
@@ -40,6 +95,7 @@ export interface ModelRequest {
   messages: ModelMessage[];
   /** When given, the reply is a JSON document of this shape. */
   format?: z.ZodType;
+  tools?: ToolSet;
   /** Absent means nothing is stored for reuse. */
   cache?: CachePolicy;
 }
@@ -54,13 +110,24 @@ export function requestFingerprint({
   system,
   messages,
   format,
+  tools,
 }: ModelRequest): string {
   const asked = {
     model,
     effort,
     system: system.map((block) => block.text),
-    messages: messages.map(({ role, text }) => ({ role, text })),
+    messages: messages.map((message) =>
+      message.role === 'tools' ? message : { role: message.role, text: message.text },
+    ),
     format: format && z.toJSONSchema(format),
+    tools: tools && {
+      definitions: tools.definitions.map(({ name, description, input }) => ({
+        name,
+        description,
+        input: z.toJSONSchema(input),
+      })),
+      callable: tools.callable,
+    },
   };
   return createHash('sha256').update(JSON.stringify(asked)).digest('hex');
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Corpus } from '../corpus/corpus.js';
 import type { CorpusDocument } from '../corpus/document.js';
-import { FACET_PART_CHARACTERS, planFacets } from './facet-report.js';
+import { FACET_PART_CHARACTERS } from './facet-parts.js';
+import { planFacets } from './facet-report.js';
 import type { Observation, ReadingNotes } from './reading-notes.js';
 
 const SOURCE = {

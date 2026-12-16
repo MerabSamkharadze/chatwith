@@ -1,20 +1,26 @@
 import type { EvaluationRun, ExchangeResult } from './evaluation.js';
-import { CRITERION_NAMES, type Criterion } from './judge.js';
+import type { Criterion } from './judge.js';
 
 const SCORE_DIGITS = 1;
 
-/** Average score on each count over the exchanges that were assessed; `null` when none was. */
+/** The average score on each count, in the order of the counts. */
+export type AverageScores = [Criterion, number][];
+
+/**
+ * The average score on each of the counts over the exchanges that were
+ * assessed on it; `null` when none was.
+ */
 export function averageScores(
   results: readonly ExchangeResult[],
-): Record<Criterion, number> | null {
+  criteria: readonly Criterion[],
+): AverageScores | null {
   const assessed = results.flatMap((result) => (result.assessment ? [result.assessment] : []));
   if (assessed.length === 0) return null;
-  const average = (name: Criterion): number =>
-    assessed.reduce((total, assessment) => total + assessment[name], 0) / assessed.length;
-  return Object.fromEntries(CRITERION_NAMES.map((name) => [name, average(name)])) as Record<
-    Criterion,
-    number
-  >;
+  return criteria.map((name) => {
+    const scores = assessed.flatMap((assessment) => assessment[name] ?? []);
+    const total = scores.reduce((sum, value) => sum + value, 0);
+    return [name, total / scores.length];
+  });
 }
 
 /** The run as a page to read: totals first, then every exchange in full. */
@@ -31,39 +37,35 @@ export function renderReport(run: EvaluationRun): string {
     '',
     '## Scores',
     '',
-    scoreTable(results),
+    scoreTable(results, run.criteria),
     '',
     '## Exchanges',
     '',
-    ...results.flatMap(renderExchange),
+    ...results.flatMap((result) => renderExchange(result, run.criteria)),
   ];
   return `${lines.join('\n')}\n`;
 }
 
-function scoreTable(results: readonly ExchangeResult[]): string {
+function scoreTable(results: readonly ExchangeResult[], criteria: readonly Criterion[]): string {
   const groups = Map.groupBy(results, (result) => result.question.category);
   const rows = [...groups, ['all', [...results]] as const].flatMap(([label, group]) => {
-    const scores = averageScores(group);
+    const scores = averageScores(group, criteria);
     if (!scores) return [];
-    const cells = CRITERION_NAMES.map((name) => scores[name].toFixed(SCORE_DIGITS));
+    const cells = scores.map(([, average]) => average.toFixed(SCORE_DIGITS));
     return [`| ${label} | ${group.length} | ${cells.join(' | ')} |`];
   });
   if (rows.length === 0) return 'No exchange was assessed.';
   return [
-    `| category | exchanges | ${CRITERION_NAMES.join(' | ')} |`,
-    `| --- | --- | ${CRITERION_NAMES.map(() => '---').join(' | ')} |`,
+    `| category | exchanges | ${criteria.join(' | ')} |`,
+    `| --- | --- | ${criteria.map(() => '---').join(' | ')} |`,
     ...rows,
   ].join('\n');
 }
 
-function renderExchange({
-  question,
-  greeting,
-  replies,
-  failure,
-  findings,
-  assessment,
-}: ExchangeResult): string[] {
+function renderExchange(
+  { question, greeting, replies, failure, findings, assessment }: ExchangeResult,
+  criteria: readonly Criterion[],
+): string[] {
   const lines = [
     `### ${question.id}`,
     '',
@@ -81,7 +83,7 @@ function renderExchange({
   for (const { check, detail } of findings) lines.push(`- Finding (${check}): ${detail}`);
   if (findings.length > 0) lines.push('');
   if (assessment) {
-    lines.push(CRITERION_NAMES.map((name) => `${name} ${assessment[name]}`).join(', '), '');
+    lines.push(criteria.map((name) => `${name} ${assessment[name]}`).join(', '), '');
     for (const problem of assessment.problems) lines.push(`- Problem: ${problem}`);
     lines.push('', assessment.verdict, '');
   }

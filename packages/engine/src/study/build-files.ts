@@ -12,28 +12,22 @@ import {
 import {
   buildManifestSchema,
   builtCardSchema,
+  chapterSummarySchema,
   exemplarSchema,
   type BuildManifest,
   type BuiltCard,
+  type ChapterSummary,
   type Exemplar,
 } from '../persona/persona-build.js';
 import type { BuildPaths } from '../persona/persona-paths.js';
-import type { FacetTask } from './facet-report.js';
+import type { FacetTask } from './facet-parts.js';
+import { pendingBatchSchema, type PendingBatch, type PendingBatchFile } from './part-reading.js';
 import { readingNotesSchema, type ReadingNotes, type ReadingTask } from './reading-notes.js';
-
-const pendingBatchSchema = z.object({
-  batchId: z.string(),
-  /** Which part of which document each request of the batch reads. */
-  requests: z.array(
-    z.object({ id: z.string(), documentId: z.string(), part: z.number().int().positive() }),
-  ),
-});
-export type PendingBatch = z.infer<typeof pendingBatchSchema>;
 
 const NOTES_EXTENSION = '.json';
 
 /** The files of a build that is being made. */
-export class BuildFiles {
+export class BuildFiles implements PendingBatchFile {
   constructor(private readonly paths: BuildPaths) {}
 
   readManifest(): Promise<BuildManifest> {
@@ -107,6 +101,14 @@ export class BuildFiles {
 
   writeCard(card: BuiltCard): Promise<void> {
     return writeJson(this.paths.cardFile, card);
+  }
+
+  readMap(): Promise<ChapterSummary[] | null> {
+    return readJsonIfPresent(this.paths.mapFile, z.array(chapterSummarySchema));
+  }
+
+  writeMap(map: readonly ChapterSummary[]): Promise<void> {
+    return writeJson(this.paths.mapFile, map);
   }
 
   #notesFile(documentId: string, part: number): string {

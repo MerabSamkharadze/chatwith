@@ -18,13 +18,13 @@ Chavchavadze (1837–1907). Read before changing anything:
 
 Every model call is paid from the owner's own API credit, and the credit is small.
 
-- Never run `pnpm engine eval`, or `pnpm engine study` other than with `--estimate`. Give the
-  owner the exact command and its expected cost, and they run it. The costs are in
-  [packages/engine/CLAUDE.md](packages/engine/CLAUDE.md).
+- Never run `pnpm engine eval`, or `pnpm engine study` or `pnpm engine book-study` other than
+  with `--estimate`. Give the owner the exact command and its expected cost, and they run it. The
+  costs are in [packages/engine/CLAUDE.md](packages/engine/CLAUDE.md).
 - Never send a letter to the API that runs with the model, from the browser or with `curl`. The
   reply interface is checked without the model; see apps/web/CLAUDE.md.
-- Free to run: `pnpm engine corpus`, `prompt`, `usage`, `study --estimate`, `pnpm test`,
-  `pnpm demo`.
+- Free to run: `pnpm engine corpus`, `work`, `work add`, `prompt`, `usage`, `study --estimate`,
+  `book-study --estimate`, `pnpm test`, `pnpm demo`.
 - After the owner runs a paid command, report what it cost (`pnpm engine usage`).
 - Estimate with Georgian's rate: about 0.8 tokens per character on Opus 5.5, far more than
   English.

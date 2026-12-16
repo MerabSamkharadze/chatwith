@@ -5,12 +5,21 @@ import type {
   BatchOutcome,
   BatchProgress,
   ModelGateway,
+  ModelReply,
   ModelStreamEvent,
 } from '../model/model-gateway.js';
-import type { ModelRequest } from '../model/model-request.js';
+import { messageText, type ModelRequest, type ToolCall } from '../model/model-request.js';
 
-/** What the scripted model does with a request: the text it replies with, or the failure it ends in. */
-export type ReplyScript = (request: ModelRequest) => string | ModelError;
+/** A scripted turn in which the model calls tools instead of answering. */
+export interface ScriptedToolUse {
+  calls: ToolCall[];
+}
+
+/**
+ * What the scripted model does with a request: the text it replies with, the
+ * tools it calls, or the failure it ends in.
+ */
+export type ReplyScript = (request: ModelRequest) => string | ScriptedToolUse | ModelError;
 
 export interface ScriptedGatewayOptions {
   /** Characters per piece of streamed text. */
@@ -41,18 +50,25 @@ export class ScriptedGateway implements ModelGateway {
   }
 
   async *stream(request: ModelRequest, signal?: AbortSignal): AsyncGenerator<ModelStreamEvent> {
-    const text = this.#run(request);
-    for (let start = 0; start < text.length; start += this.#pieceLength) {
+    const scripted = this.#run(request);
+    if (typeof scripted !== 'string') {
+      yield { type: 'reply', reply: toolUseReply(scripted) };
+      return;
+    }
+    for (let start = 0; start < scripted.length; start += this.#pieceLength) {
       signal?.throwIfAborted();
       if (this.#pieceDelayMs > 0) await pause(this.#pieceDelayMs, undefined, { signal });
-      yield { type: 'text', delta: text.slice(start, start + this.#pieceLength) };
+      yield { type: 'text', delta: scripted.slice(start, start + this.#pieceLength) };
     }
-    yield { type: 'reply', reply: { text, usage: [] } };
+    yield { type: 'reply', reply: { text: scripted, usage: [] } };
   }
 
   /** Counts characters: the script has no tokens. */
   async countInputTokens(request: ModelRequest): Promise<number> {
-    const texts = [...request.system, ...request.messages].map((part) => part.text);
+    const texts = [
+      ...request.system.map((block) => block.text),
+      ...request.messages.map(messageText),
+    ];
     return texts.reduce((total, text) => total + text.length, 0);
   }
 
@@ -69,7 +85,9 @@ export class ScriptedGateway implements ModelGateway {
   async *batchResults(batchId: string): AsyncGenerator<BatchOutcome> {
     for (const { id, request } of this.#batch(batchId)) {
       try {
-        yield { id, reply: { text: this.#run(request), usage: [] } };
+        const scripted = this.#run(request);
+        if (typeof scripted !== 'string') throw new Error('A batch request cannot call tools');
+        yield { id, reply: { text: scripted, usage: [] } };
       } catch (error) {
         if (!(error instanceof ModelError)) throw error;
         yield { id, error };
@@ -77,7 +95,7 @@ export class ScriptedGateway implements ModelGateway {
     }
   }
 
-  #run(request: ModelRequest): string {
+  #run(request: ModelRequest): string | ScriptedToolUse {
     this.requests.push(request);
     const scripted = this.script(request);
     if (scripted instanceof ModelError) throw scripted;
@@ -89,4 +107,13 @@ export class ScriptedGateway implements ModelGateway {
     if (!items) throw new Error(`Unknown batch: ${batchId}`);
     return items;
   }
+}
+
+/** The model's turn holds its calls the way the service returns them. */
+function toolUseReply({ calls }: ScriptedToolUse): ModelReply {
+  return {
+    text: '',
+    usage: [],
+    toolUse: { modelContent: calls.map((call) => ({ type: 'tool_use', ...call })), calls },
+  };
 }

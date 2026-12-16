@@ -9,8 +9,10 @@ import {
 import { ModelDeclinedError } from '@marginalia/engine';
 import {
   createTemporarySampleWorkspace,
+  encodeChapterReply,
   encodeReply,
   type ReplyScript,
+  SAMPLE_CHARACTER_ID,
   SAMPLE_LETTER_ID,
   SAMPLE_PERSONA_ID,
   type SampleWorkspaceOptions,
@@ -117,9 +119,15 @@ describe('API', () => {
 
       expect(response.status).toBe(200);
       const personas = (await response.json()) as Persona[];
-      expect(personas).toHaveLength(1);
+      expect(personas.map(({ id }) => id)).toEqual([SAMPLE_CHARACTER_ID, SAMPLE_PERSONA_ID]);
       expect(personas[0]).toMatchObject({
-        id: SAMPLE_PERSONA_ID,
+        kind: 'character',
+        status: 'ready',
+        work: { title: { en: 'A Sample Book' }, year: 1900 },
+        card: { modes: [{ mode: 'after_story' }] },
+      });
+      expect(personas[1]).toMatchObject({
+        kind: 'historical',
         status: 'ready',
         name: { ka: 'სანიმუშო ხმა', en: 'A Sample Voice' },
         card: { depth: 'thin' },
@@ -173,6 +181,48 @@ describe('API', () => {
 
       expect(malformed.status).toBe(400);
       expect(unknown.status).toBe(404);
+    });
+
+    it('rejects a mode the persona does not speak in', async () => {
+      const afterStory = await api.post('/conversations', {
+        personaId: SAMPLE_PERSONA_ID,
+        mode: 'after_story',
+        language: 'ka',
+      });
+      const observer = await api.post('/conversations', {
+        personaId: SAMPLE_CHARACTER_ID,
+        mode: 'observer',
+        language: 'ka',
+      });
+
+      expect(afterStory.status).toBe(400);
+      expect(observer.status).toBe(400);
+    });
+
+    it('lets a character read the book before answering, and shows the chapter it rests on', async () => {
+      api.script((request) =>
+        request.messages.at(-1)?.role === 'tools'
+          ? encodeChapterReply({ text: REPLY, sourceChapterId: 'c03', sourceNote: 'შენიშვნა' })
+          : { calls: [{ id: 'call-1', name: 'open_chapter', input: { chapter_id: 'c03' } }] },
+      );
+      const opened = await api.post('/conversations', {
+        personaId: SAMPLE_CHARACTER_ID,
+        mode: 'after_story',
+        language: 'ka',
+      });
+      const { id } = (await opened.json()) as Conversation;
+
+      const events = await readEvents(
+        await api.post(`/conversations/${id}/messages`, { text: '?' }),
+      );
+
+      expect(events.at(-1)).toMatchObject({
+        type: 'completed',
+        personaMessage: {
+          text: REPLY,
+          source: { chapterId: 'c03', title: 'მესამე თავი', note: 'შენიშვნა' },
+        },
+      });
     });
 
     it('gives a conversation back as it was stored', async () => {
@@ -399,13 +449,14 @@ describe('API over a persona that is still being prepared', () => {
 
   afterAll(() => api.close());
 
-  it('lists the persona without a card', async () => {
+  it('lists the personas without a card', async () => {
     const personas = (await (await api.get('/personas')).json()) as Persona[];
 
     expect(personas).toEqual([
+      expect.objectContaining({ id: SAMPLE_CHARACTER_ID, status: 'preparing' }),
       expect.objectContaining({ id: SAMPLE_PERSONA_ID, status: 'preparing' }),
     ]);
-    expect(personas[0]).not.toHaveProperty('card');
+    expect(personas.every((persona) => !('card' in persona))).toBe(true);
   });
 
   it('does not open a conversation with it', async () => {

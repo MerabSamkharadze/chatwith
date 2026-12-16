@@ -7,8 +7,10 @@ const WORKSPACE_MARKER = 'pnpm-workspace.yaml';
 /** Where the project keeps its source material, personas and runtime data. */
 export interface Workspace {
   root: string;
-  /** Source material, one folder per persona. */
+  /** Source material of people from history, one folder per persona. */
   corpusDir: string;
+  /** Books whose characters can be talked to, one folder per work. Not committed. */
+  worksDir: string;
   /** Persona definitions and their builds. */
   personasDir: string;
   /** Question banks for evaluation. */
@@ -22,6 +24,7 @@ export function workspaceAt(root: string): Workspace {
   return {
     root,
     corpusDir: join(root, 'corpus'),
+    worksDir: join(root, 'works'),
     personasDir: join(root, 'personas'),
     evalDir: join(root, 'eval'),
     dataDir: join(root, 'data'),

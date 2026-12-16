@@ -4,7 +4,8 @@ import { containsPassage, normalizeForMatching, splitIntoSegments } from '../cor
 import { requestFingerprint, type ModelRequest } from '../model/model-request.js';
 import { MODEL_SETTINGS } from '../model/model-settings.js';
 import { EXEMPLAR_REGISTERS } from '../persona/persona-build.js';
-import type { PersonaDefinition } from '../persona/persona-definition.js';
+import type { HistoricalDefinition } from '../persona/persona-definition.js';
+import { pronounForms } from '../persona/pronouns.js';
 import { element, paragraphs, points } from '../prompt/markup.js';
 import { FACET_SCOPE, FACETS } from './facet.js';
 import { documentAttributes } from './study-markup.js';
@@ -89,7 +90,7 @@ export function planReading(documents: readonly CorpusDocument[]): ReadingTask[]
   });
 }
 
-export function readingRequest(definition: PersonaDefinition, task: ReadingTask): ModelRequest {
+export function readingRequest(definition: HistoricalDefinition, task: ReadingTask): ModelRequest {
   const { document, part, parts, text } = task;
   return {
     purpose: 'study.notes',
@@ -110,34 +111,36 @@ export function readingRequest(definition: PersonaDefinition, task: ReadingTask)
 }
 
 /** Marks what the model is asked when it reads a part: the instructions, the text and the model. */
-export function readingFingerprint(definition: PersonaDefinition, task: ReadingTask): string {
+export function readingFingerprint(definition: HistoricalDefinition, task: ReadingTask): string {
   return requestFingerprint(readingRequest(definition, task));
 }
 
-function instructions({ name, born, died, role }: PersonaDefinition): string {
-  const facets = FACETS.map((facet) => `${facet} (${FACET_SCOPE[facet]})`).join('; ');
+function instructions({ name, born, died, role, pronoun }: HistoricalDefinition): string {
+  const forms = pronounForms(pronoun);
+  const { he, He, him, his, hisAlone, man } = forms;
+  const facets = FACETS.map((facet) => `${facet} (${FACET_SCOPE[facet](forms)})`).join('; ');
   return paragraphs(
-    `You are preparing a study of the character of ${name.en} (${born}–${died}), ${role.en}. The study will be written later, from reading notes on everything he left in writing and on what others wrote about him. Your task now is the reading notes on one text, or on one part of a long text.`,
-    'Read as a biographer and as an editor at once: what does this text show about the man, and how does he write?',
+    `You are preparing a study of the character of ${name.en} (${born}–${died}), ${role.en}. The study will be written later, from reading notes on everything ${he} left in writing and on what others wrote about ${him}. Your task now is the reading notes on one text, or on one part of a long text.`,
+    `Read as a biographer and as an editor at once: what does this text show about the ${man}, and how does ${he} write?`,
     points('What to return:', [
-      'summary: two to four sentences on what this text is, what it argues or tells, and why it matters for knowing him.',
-      `observations: what the text shows about him, at most ${NOTE_LIMITS.observations} of them. Each one has a facet, a claim, a speaker, a piece of evidence and a confidence.`,
-      `passages: for a text of his own, at most ${NOTE_LIMITS.passages} passages of ${PASSAGE_WORDS.min} to ${PASSAGE_WORDS.max} words each that show his manner at its most characteristic, each with its register. Prefer places where he speaks in his own name or as the narrator; take the speech of a character only when he plainly speaks through it. Return none when the text offers none, and none for a text by someone else.`,
-      `lexicon: for a text of his own, at most ${NOTE_LIMITS.lexicon} words or turns of phrase that are his rather than simply the language of his day, each with a short gloss. None for a text by someone else.`,
+      `summary: two to four sentences on what this text is, what it argues or tells, and why it matters for knowing ${him}.`,
+      `observations: what the text shows about ${him}, at most ${NOTE_LIMITS.observations} of them. Each one has a facet, a claim, a speaker, a piece of evidence and a confidence.`,
+      `passages: for a text of ${his} own, at most ${NOTE_LIMITS.passages} passages of ${PASSAGE_WORDS.min} to ${PASSAGE_WORDS.max} words each that show ${his} manner at its most characteristic, each with its register. Prefer places where ${he} speaks in ${his} own name or as the narrator; take the speech of a character only when ${he} plainly speaks through it. Return none when the text offers none, and none for a text by someone else.`,
+      `lexicon: for a text of ${his} own, at most ${NOTE_LIMITS.lexicon} words or turns of phrase that are ${hisAlone} rather than simply the language of ${his} day, each with a short gloss. None for a text by someone else.`,
     ]),
     points('The parts of an observation:', [
       `facet: ${facets}.`,
-      'claim: one or two sentences, specific to him. "He loves his country" is useless; "He treats love of country as a debt paid in work, and mocks those who pay it in toasts" is a note.',
-      'speaker: who speaks in the evidence. author when he speaks in his own name; narrator for the telling voice of a story or poem; character when a character speaks; witness when the text is by someone else.',
+      `claim: one or two sentences, specific to ${him}. "${He} loves ${his} country" is useless; "${He} treats love of country as a debt paid in work, and mocks those who pay it in toasts" is a note.`,
+      `speaker: who speaks in the evidence. author when ${he} speaks in ${his} own name; narrator for the telling voice of a story or poem; character when a character speaks; witness when the text is by someone else.`,
       `evidence: one continuous passage of at most about ${NOTE_LIMITS.evidenceWords} words, copied from the text exactly, character for character, with nothing left out and nothing tidied.`,
       'confidence: firm when the text leaves no reasonable doubt; tentative when the reading could be disputed.',
     ]),
     points('Rules:', [
       'Write the summary, the claims and the glosses in the language of the text. Evidence and passages are never translated.',
-      'In fiction and verse, do not take the opinion of a character for his own. Note instead what his handling of the character shows.',
-      'A text by someone else is testimony or commentary about him: note what it reports, and remember that its author has a view of his own.',
-      'Do not pad. A few observations that are specific to him are worth more than many thin ones. When a part offers little, say so in the summary and return little.',
-      'Use only the text in front of you. Do not bring in what you know about him from elsewhere.',
+      `In fiction and verse, do not take the opinion of a character for ${his} own. Note instead what ${his} handling of the character shows.`,
+      `A text by someone else is testimony or commentary about ${him}: note what it reports, and remember that its author has a view of ${his} own.`,
+      `Do not pad. A few observations that are specific to ${him} are worth more than many thin ones. When a part offers little, say so in the summary and return little.`,
+      `Use only the text in front of you. Do not bring in what you know about ${him} from elsewhere.`,
     ]),
   );
 }
@@ -148,7 +151,7 @@ function instructions({ name, born, died, role }: PersonaDefinition): string {
  * keeps neither passages nor lexicon.
  */
 export function checkReading(
-  definition: PersonaDefinition,
+  definition: HistoricalDefinition,
   task: ReadingTask,
   output: ReadingOutput,
 ): ReadingNotes {

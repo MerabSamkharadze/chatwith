@@ -18,6 +18,8 @@ export interface ModelSettings {
 export const MODEL_SETTINGS = {
   chat: { model: MODEL, effort: 'medium', maxTokens: 16_000 },
   readingNotes: { model: MODEL, effort: 'medium', maxTokens: 32_000 },
+  bookNotes: { model: MODEL, effort: 'medium', maxTokens: 32_000 },
+  cast: { model: MODEL, effort: 'medium', maxTokens: 16_000 },
   facetReport: { model: MODEL, effort: 'high', maxTokens: 64_000 },
   profile: { model: MODEL, effort: 'high', maxTokens: 96_000 },
   exemplars: { model: MODEL, effort: 'medium', maxTokens: 16_000 },

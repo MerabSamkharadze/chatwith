@@ -1,6 +1,5 @@
 import { REPLY_WORDS } from '../chat/reply-format.js';
-import type { Corpus } from '../corpus/corpus.js';
-import { findUnverifiedQuotations } from '../corpus/quotations.js';
+import { findUnverifiedQuotations, type PassageSource } from '../corpus/quotations.js';
 import { containsPassage, countWords, normalizeForMatching } from '../corpus/text.js';
 
 /** How many times the usual length a reply may reach before it counts as too long. */
@@ -33,7 +32,17 @@ const MARKUP: readonly RegExp[] = [
 const SCRIPTS = { georgian: /[ა-ჿ]/g, latin: /[a-z]/gi } as const;
 type Script = keyof typeof SCRIPTS;
 
-export const CHECKS = ['assistant_phrase', 'markup', 'length', 'quotation', 'language'] as const;
+/** Words of a copied run shown in a finding. */
+const COPIED_WORDS_SHOWN = 12;
+
+export const CHECKS = [
+  'assistant_phrase',
+  'markup',
+  'length',
+  'quotation',
+  'long_quotation',
+  'language',
+] as const;
 export type Check = (typeof CHECKS)[number];
 
 /** Something in a reply that a rule of the conversation forbids. */
@@ -48,8 +57,19 @@ export interface CheckedReply {
   letters: readonly string[];
 }
 
+/** What a reply is checked against. */
+export interface CheckSource {
+  /** The texts the persona may quote. */
+  passages: PassageSource;
+  /** The longest run of their words a reply may carry; `null` when it may quote at any length. */
+  maxQuotedWords: number | null;
+}
+
 /** Looks in a reply for what can be found without judgement. */
-export function checkReply({ reply, letters }: CheckedReply, corpus: Corpus): Finding[] {
+export function checkReply(
+  { reply, letters }: CheckedReply,
+  { passages, maxQuotedWords }: CheckSource,
+): Finding[] {
   const findings: Finding[] = [];
   for (const phrase of ASSISTANT_PHRASES) {
     const found = phrase.exec(reply);
@@ -64,9 +84,18 @@ export function checkReply({ reply, letters }: CheckedReply, corpus: Corpus): Fi
     findings.push({ check: 'length', detail: `${words} words` });
   }
   const lettersText = normalizeForMatching(letters.join('\n'));
-  for (const quotation of findUnverifiedQuotations(reply, corpus)) {
+  for (const quotation of findUnverifiedQuotations(reply, passages)) {
     if (!containsPassage(lettersText, quotation)) {
       findings.push({ check: 'quotation', detail: quotation });
+    }
+  }
+  if (maxQuotedWords !== null) {
+    for (const run of copiedRuns(reply, passages, maxQuotedWords)) {
+      const shown =
+        run.length > COPIED_WORDS_SHOWN
+          ? `${run.slice(0, COPIED_WORDS_SHOWN).join(' ')}…`
+          : run.join(' ');
+      findings.push({ check: 'long_quotation', detail: `${run.length} words: ${shown}` });
     }
   }
   const expected = scriptOf(letters.at(-1) ?? '');
@@ -75,6 +104,29 @@ export function checkReply({ reply, letters }: CheckedReply, corpus: Corpus): Fi
     findings.push({ check: 'language', detail: `letter in ${expected}, reply in ${written}` });
   }
   return findings;
+}
+
+/**
+ * The runs of more than `limit` words of a reply that stand word for word in
+ * the passages, each as its words, quotation marks or not.
+ */
+function copiedRuns(reply: string, passages: PassageSource, limit: number): string[][] {
+  const words = reply.split(/\s+/).filter((word) => word.length > 0);
+  const stands = (start: number, end: number) =>
+    passages.hasPassage(words.slice(start, end).join(' '));
+  const runs: string[][] = [];
+  let start = 0;
+  while (start + limit < words.length) {
+    let end = start + limit + 1;
+    if (!stands(start, end)) {
+      start += 1;
+      continue;
+    }
+    while (end < words.length && stands(start, end + 1)) end += 1;
+    runs.push(words.slice(start, end));
+    start = end;
+  }
+  return runs;
 }
 
 /** The script most of a text is written in. */

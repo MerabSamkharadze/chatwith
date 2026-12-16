@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readJson } from '../files.js';
+import type { PassageSource } from './quotations.js';
 import { containsPassage, countWords, normalizeForMatching } from './text.js';
 import { corpusManifestSchema, firstYear, type CorpusDocument } from './document.js';
 
 export const CORPUS_MANIFEST_FILE = 'manifest.json';
 
 /** The source material of one persona. */
-export class Corpus {
+export class Corpus implements PassageSource {
   readonly #byId: ReadonlyMap<string, CorpusDocument>;
   /** Everything the persona wrote, in the form used for matching; made on first use. */
   #ownText: string | undefined;
@@ -45,8 +46,11 @@ export class Corpus {
     return this.documents.toSorted((first, second) => firstYear(first) - firstYear(second));
   }
 
-  /** Whether the persona wrote these very words somewhere in the corpus. */
-  hasOwnPassage(passage: string): boolean {
+  /**
+   * Whether the persona wrote these very words somewhere in the corpus. Only
+   * the persona's own texts count: words of a witness are not the persona's.
+   */
+  hasPassage(passage: string): boolean {
     this.#ownText ??= this.ownDocuments
       .map((document) => normalizeForMatching(document.text))
       .join('\n');

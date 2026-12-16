@@ -1,7 +1,9 @@
 {
+  "kind": "historical",
   "id": "ilia",
   "name": { "ka": "ილია ჭავჭავაძე", "en": "Ilia Chavchavadze" },
   "shortName": { "ka": "ილია", "en": "Ilia" },
+  "pronoun": "he",
   "born": 1837,
   "died": 1907,
   "places": { "ka": "ყვარელი — წიწამური", "en": "Kvareli — Tsitsamuri" },

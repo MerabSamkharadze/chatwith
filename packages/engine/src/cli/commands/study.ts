@@ -1,11 +1,16 @@
 import type { ModelGateway } from '../../model/model-gateway.js';
 import { MODEL_SETTINGS } from '../../model/model-settings.js';
-import { costInUsd } from '../../model/pricing.js';
-import type { PersonaSnapshot } from '../../persona/persona-library.js';
+import { CharacterStudy } from '../../character-study/character-study.js';
+import type {
+  CharacterPersona,
+  HistoricalPersona,
+  PersonaSnapshot,
+} from '../../persona/persona-library.js';
+import type { BuildSteps } from '../../study/build-steps.js';
 import { planReading, type ReadingTask } from '../../study/reading-notes.js';
-import { partsToRead, readingInputTokens, Study, type ReadingResult } from '../../study/study.js';
+import { partsToRead, readingInputTokens, Study } from '../../study/study.js';
 import type { Workspace } from '../../workspace.js';
-import { count, dollars } from '../format.js';
+import { reportReading, reportReadingEstimate } from './reading-report.js';
 
 export interface StudyOptions {
   /** A build to take up again; a new one is begun when absent. */
@@ -19,14 +24,47 @@ export interface StudyOptions {
 }
 
 /**
- * Takes a build of a persona as far as it can go in one run: reads what is
- * unread, then writes the facet reports, the character study, the passages
- * and the card.
+ * Takes a build of a persona as far as it can go in one run: for a person from
+ * history it reads what is unread, then writes the facet reports, the
+ * character study, the passages and the card; a character of a book has no
+ * reading of its own and goes straight to the reports.
  */
-export async function runStudy(
+export function runStudy(
   gateway: ModelGateway,
   workspace: Workspace,
   persona: PersonaSnapshot,
+  options: StudyOptions,
+): Promise<void> {
+  return persona.kind === 'historical'
+    ? runHistoricalStudy(gateway, workspace, persona, options)
+    : runCharacterStudy(gateway, workspace, persona, options);
+}
+
+async function runCharacterStudy(
+  gateway: ModelGateway,
+  workspace: Workspace,
+  persona: CharacterPersona,
+  options: StudyOptions,
+): Promise<void> {
+  const { id } = persona.definition;
+  if (options.estimate) {
+    console.log(
+      `A character has no reading of its own: it is built from the study of its book. Size that reading with: pnpm engine book-study ${persona.work.id} --estimate`,
+    );
+    return;
+  }
+  const study = options.buildId
+    ? await CharacterStudy.resume(gateway, workspace, persona, options.buildId)
+    : await CharacterStudy.begin(gateway, workspace, persona);
+  console.log(`Build ${study.buildId}`);
+  const again = `pnpm engine study ${id} --build ${study.buildId}`;
+  if (await runBuildSteps(study.steps, again)) reportComplete(id, study.buildId);
+}
+
+async function runHistoricalStudy(
+  gateway: ModelGateway,
+  workspace: Workspace,
+  persona: HistoricalPersona,
   options: StudyOptions,
 ): Promise<void> {
   if (options.estimate && !options.buildId) {
@@ -49,7 +87,7 @@ export async function runStudy(
       );
       return;
     }
-    report('Parts collected from the batch', await study.collectReading());
+    reportReading('Parts collected from the batch', await study.collectReading());
   }
 
   const allUnread = await study.unread();
@@ -62,17 +100,29 @@ export async function runStudy(
     console.log(`Parts sent as a batch: ${unread.length}. Collect them later: ${again}`);
     return;
   }
-  if (unread.length > 0) report('Parts read', await study.read(unread));
+  if (unread.length > 0) reportReading('Parts read', await study.read(unread));
 
   const remaining = (await study.unread()).length;
   if (remaining > 0) {
     console.log(`Parts still unread: ${remaining}. Continue: ${again}`);
     return;
   }
+  if (await runBuildSteps(study.steps, again)) {
+    reportComplete(personaId, study.buildId);
+  }
+}
 
-  const status = await study.status();
+/**
+ * Runs the steps that follow the reading, as far as they go. Gives whether the
+ * build is complete; when a report could not be written, it says how to go on.
+ */
+export async function runBuildSteps<F extends string>(
+  steps: BuildSteps<F>,
+  again: string,
+): Promise<boolean> {
+  const status = await steps.status(true);
   if (!status.facetReports) {
-    const { written, unverified, failures } = await study.writeFacetReports();
+    const { written, unverified, failures } = await steps.writeFacetReports();
     console.log(`Reports written on the facets of the character: ${written}.`);
     reportUnverified(unverified);
     for (const { facet, part, reason } of failures) {
@@ -80,65 +130,47 @@ export async function runStudy(
     }
     if (failures.length > 0) {
       console.log(`Reports still to write: ${failures.length}. Continue: ${again}`);
-      return;
+      return false;
     }
   }
   if (!status.profile) {
-    const unverified = await study.writeProfile();
+    const unverified = await steps.writeProfile();
     console.log('Wrote the character study.');
     reportUnverified(unverified);
   }
   if (!status.exemplars) {
-    console.log(`Passages chosen to show the manner: ${(await study.selectExemplars()).length}.`);
+    console.log(`Passages chosen to show the manner: ${(await steps.selectExemplars()).length}.`);
   }
   if (!status.card) {
-    await study.writeCard();
+    await steps.writeCard();
     console.log('Wrote the card and the openings.');
   }
+  return true;
+}
+
+/** Says where a complete build is, and how to make it the one people talk to. */
+export function reportComplete(personaId: string, buildId: string): void {
   console.log(
-    `\nThe build is complete. Read personas/${personaId}/builds/${study.buildId}/profile.md, then make it the one people talk to:\n  pnpm engine activate ${personaId} ${study.buildId}`,
+    `\nThe build is complete. Read personas/${personaId}/builds/${buildId}/profile.md, then make it the one people talk to:\n  pnpm engine activate ${personaId} ${buildId}`,
   );
 }
 
 function reportUnverified(quotations: readonly string[]): void {
   for (const quotation of quotations) {
-    console.log(`  Quotation that is not in the corpus: «${quotation}»`);
+    console.log(`  Quotation that is not in the source: «${quotation}»`);
   }
 }
 
 /** Says how large the reading of the given parts is, without reading them. */
 async function estimate(
   gateway: ModelGateway,
-  persona: PersonaSnapshot,
+  persona: HistoricalPersona,
   unread: readonly ReadingTask[],
 ): Promise<void> {
   if (unread.length === 0) {
     console.log('Nothing is left to read.');
     return;
   }
-  const { model } = MODEL_SETTINGS.readingNotes;
   const inputTokens = await readingInputTokens(gateway, persona, unread);
-  const usage = {
-    model,
-    inputTokens,
-    cacheWriteTokens: { '5m': 0, '1h': 0 },
-    cacheReadTokens: 0,
-    outputTokens: 0,
-  };
-  const now = costInUsd(usage, false);
-  const asBatch = costInUsd(usage, true);
-  console.log(`Parts to read: ${unread.length}. Tokens of input: ${count(inputTokens)}.`);
-  if (now !== null && asBatch !== null) {
-    console.log(`Input costs ${dollars(now)} read now, ${dollars(asBatch)} as a batch.`);
-  }
-  console.log(
-    'The notes the model writes cost more than the reading and cannot be known in advance: read a few parts with --limit, then look at `pnpm engine usage`.',
-  );
-}
-
-function report(done: string, { read, dropped, failures }: ReadingResult): void {
-  console.log(`${done}: ${read}. Quotations left out as not in the text: ${dropped}.`);
-  for (const { documentId, part, reason } of failures) {
-    console.log(`  Not read: ${documentId}, part ${part}: ${reason}`);
-  }
+  reportReadingEstimate(unread.length, inputTokens, MODEL_SETTINGS.readingNotes.model);
 }

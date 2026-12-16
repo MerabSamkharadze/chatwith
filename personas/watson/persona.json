@@ -1,0 +1,16 @@
+{
+  "kind": "character",
+  "id": "watson",
+  "name": { "ka": "დოქტორი ჯონ უოტსონი", "en": "Dr John H. Watson" },
+  "shortName": { "ka": "უოტსონი", "en": "Watson" },
+  "pronoun": "he",
+  "role": {
+    "ka": "სამხედრო ექიმი, შერლოკ ჰოლმსის მეგობარი და მემატიანე",
+    "en": "an army doctor, Sherlock Holmes's friend and chronicler"
+  },
+  "monogram": { "ka": "უ", "en": "W" },
+  "signature": { "ka": "ჯ. უოტსონი", "en": "J. H. Watson" },
+  "workId": "a-study-in-scarlet",
+  "castId": "watson",
+  "briefing": { "cautions": [] }
+}

@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 import type { ConversationMode } from '@marginalia/contract';
 import { Evaluation, type EvaluationRun } from '../../eval/evaluation.js';
-import { CRITERION_NAMES } from '../../eval/judge.js';
 import { loadQuestions, type Question } from '../../eval/question.js';
 import { averageScores, renderReport } from '../../eval/report.js';
 import { writeJson, writeText } from '../../files.js';
@@ -36,7 +35,7 @@ export async function runEvaluation(
   options: EvaluateOptions,
 ): Promise<void> {
   const personaId = persona.definition.id;
-  const questions = (await loadQuestions(workspace, personaId))
+  const questions = (await loadQuestions(workspace, personaId, persona.kind))
     .filter((question) => !options.category || question.category === options.category)
     .filter((question) => !options.mode || question.mode === options.mode)
     .slice(0, options.limit);
@@ -57,16 +56,16 @@ export async function runEvaluation(
   console.log(`Every exchange in full: ${join(folder, 'report.md')}`);
 }
 
-function showOutcome({ results }: EvaluationRun): void {
+function showOutcome({ results, criteria }: EvaluationRun): void {
   const unanswered = results.filter((result) => result.failure !== null).length;
   const findings = results.flatMap((result) => result.findings);
   console.log(`Exchanges: ${results.length}. Without a full reply: ${unanswered}.`);
   const byCheck = Map.groupBy(findings, (finding) => finding.check);
   for (const [check, found] of byCheck) console.log(`  ${check}: ${found.length}`);
-  const scores = averageScores(results);
+  const scores = averageScores(results, criteria);
   if (scores) {
     console.log('');
-    console.log(table(CRITERION_NAMES.map((name) => [name, scores[name].toFixed(1)])));
+    console.log(table(scores.map(([name, average]) => [name, average.toFixed(1)])));
   }
 }
 

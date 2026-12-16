@@ -1,9 +1,18 @@
-import { ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import type {
-  ChatStreamEvent,
-  Conversation,
-  ConversationSummary,
-  CreateConversationRequest,
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  MODES_OF_KIND,
+  speaksIn,
+  type ChatStreamEvent,
+  type Conversation,
+  type ConversationSummary,
+  type CreateConversationRequest,
 } from '@marginalia/contract';
 import {
   ConversationEngine,
@@ -32,6 +41,10 @@ export class ConversationsService {
 
   async open(request: CreateConversationRequest): Promise<Conversation> {
     const persona = await this.#readyPersona(request.personaId);
+    if (!speaksIn(persona.kind, request.mode)) {
+      const modes = MODES_OF_KIND[persona.kind].join(', ');
+      throw new BadRequestException(`${request.personaId} speaks only in these modes: ${modes}`);
+    }
     const record = this.engine.open(persona, request.mode, request.language);
     await this.store.save(record);
     return record.conversation;

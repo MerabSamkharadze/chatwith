@@ -1,5 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { transformJSONSchema } from '@anthropic-ai/sdk/lib/transform-json-schema';
+import { z } from 'zod';
 import {
   ModelDeclinedError,
   ModelError,
@@ -14,13 +16,17 @@ import type {
   ModelGateway,
   ModelReply,
   ModelStreamEvent,
+  ToolUse,
 } from './model-gateway.js';
-import type { ModelRequest } from './model-request.js';
+import type { ModelMessage, ModelRequest, ToolDefinition, ToolSet } from './model-request.js';
 import type { TokenUsage } from './token-usage.js';
 import type { UsageRecorder } from './usage-ledger.js';
 
 type Message = Anthropic.Beta.Messages.BetaMessage;
 type MessageBody = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
+type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
+type AssistantContent = Anthropic.Beta.Messages.BetaAssistantMessageParam['content'];
+type Tool = Anthropic.Beta.Messages.BetaTool;
 type Usage = Anthropic.Beta.Messages.BetaUsage;
 type UsageIteration = NonNullable<Usage['iterations']>[number];
 type ModelRunIteration = Extract<UsageIteration, { type: 'message' | 'fallback_message' }>;
@@ -60,12 +66,13 @@ export class AnthropicGateway implements ModelGateway {
 
   async countInputTokens(request: ModelRequest): Promise<number> {
     try {
-      const { model, system, messages, output_config } = toBody(request);
+      const { model, system, messages, output_config, tools } = toBody(request);
       const count = await this.#api().beta.messages.countTokens({
         model,
         system,
         messages,
         output_config,
+        tools,
       });
       return count.input_tokens;
     } catch (error) {
@@ -134,6 +141,9 @@ export class AnthropicGateway implements ModelGateway {
         message.stop_details?.explanation ?? 'The model declined to answer',
       );
     }
+    if (message.stop_reason === 'tool_use') {
+      return { text: replyText(message), usage, toolUse: toolUseOf(message) };
+    }
     if (message.stop_reason !== 'end_turn') {
       throw new ModelOutputIncompleteError(`The reply stopped early: ${message.stop_reason}`);
     }
@@ -156,12 +166,57 @@ function toBody(request: ModelRequest): MessageBody {
       text: block.text,
       ...(block.endsCachedPrefix && stored && { cache_control: stored }),
     })),
-    messages: request.messages.map((message) => ({ role: message.role, content: message.text })),
+    messages: request.messages.flatMap(toMessageParams),
     output_config: {
       effort: request.effort,
       ...(request.format && { format: jsonFormat(request.format) }),
     },
+    ...(request.tools && toolsOf(request.tools)),
     ...(request.cache?.conversation && stored && { cache_control: stored }),
+  };
+}
+
+/** A tool step becomes the model's turn, as it came, and a turn with the results. */
+function toMessageParams(message: ModelMessage): MessageParam[] {
+  if (message.role !== 'tools') return [{ role: message.role, content: message.text }];
+  const { modelContent, results } = message.step;
+  return [
+    { role: 'assistant', content: modelContent as AssistantContent },
+    {
+      role: 'user',
+      content: results.map((result) => ({
+        type: 'tool_result' as const,
+        tool_use_id: result.callId,
+        content: result.content,
+        ...(result.failed && { is_error: true }),
+      })),
+    },
+  ];
+}
+
+function toolsOf({ definitions, callable }: ToolSet) {
+  return {
+    tools: definitions.map(toTool),
+    tool_choice: { type: callable ? ('auto' as const) : ('none' as const) },
+  };
+}
+
+/** A tool whose arguments the service keeps to its shape. */
+function toTool({ name, description, input }: ToolDefinition): Tool {
+  return {
+    name,
+    description,
+    input_schema: { type: 'object', ...transformJSONSchema(z.toJSONSchema(input)) },
+    strict: true,
+  };
+}
+
+function toolUseOf(message: Message): ToolUse {
+  return {
+    modelContent: message.content,
+    calls: message.content
+      .filter((block) => block.type === 'tool_use')
+      .map(({ id, name, input }) => ({ id, name, input })),
   };
 }
 

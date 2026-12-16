@@ -10,14 +10,14 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { ConversationMode } from '@marginalia/contract';
+import type { ReadyPersona } from '@marginalia/contract';
 import { firstValueFrom, switchMap } from 'rxjs';
 
 import { ConversationsApi } from '../core/api/conversations-api';
 import { LOADING, loadFailure, toLoadState } from '../core/api/load-state';
 import { PersonasApi } from '../core/api/personas-api';
 import { Locale } from '../core/i18n/locale';
-import { lifespanOf } from '../core/lifespan';
+import { originOf } from '../core/origin';
 import { PageTitle } from '../core/page-title';
 import { conversationLink } from '../links';
 import { Avatar } from '../shared/avatar/avatar';
@@ -25,9 +25,6 @@ import { Icon } from '../shared/icon/icon';
 import { LanguageSwitch } from '../shared/language-switch/language-switch';
 import { TopBar } from '../shared/top-bar/top-bar';
 import { ChatList } from './chat-list';
-
-/** Every chat is held today: the persona has watched the world up to now. */
-const CHAT_MODE: ConversationMode = 'observer';
 
 /** A persona and the person's chats with it: where a new chat is opened or an earlier one taken up. */
 @Component({
@@ -62,9 +59,11 @@ export class PersonaPage {
   /** The same, less the ones deleted since they were loaded. */
   protected readonly chats = linkedSignal(() => this.loadedChats());
 
-  protected readonly lifespan = computed(() => {
+  protected readonly origin = computed(() => {
     const state = this.persona();
-    return state.status === 'loaded' ? lifespanOf(state.value) : '';
+    return state.status === 'loaded'
+      ? originOf(state.value, (value) => this.locale.pick(value))
+      : '';
   });
 
   protected readonly starting = signal(false);
@@ -80,9 +79,14 @@ export class PersonaPage {
     });
   }
 
-  /** Opens a chat in the interface language and goes to it. */
-  protected async start(): Promise<void> {
-    if (this.starting()) {
+  /**
+   * Opens a chat in the interface language and goes to it. It is held in the persona's main mode:
+   * today for a person from history, who has watched the world up to now, and the time after the
+   * story for a character of a book.
+   */
+  protected async start(persona: ReadyPersona): Promise<void> {
+    const [main] = persona.card.modes;
+    if (this.starting() || !main) {
       return;
     }
     this.starting.set(true);
@@ -90,8 +94,8 @@ export class PersonaPage {
     try {
       const conversation = await firstValueFrom(
         this.conversations.create({
-          personaId: this.personaId(),
-          mode: CHAT_MODE,
+          personaId: persona.id,
+          mode: main.mode,
           language: this.locale.language(),
         }),
       );

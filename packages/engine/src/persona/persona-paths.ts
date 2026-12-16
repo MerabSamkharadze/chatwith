@@ -38,6 +38,8 @@ export interface BuildPaths {
   profileFile: string;
   exemplarsFile: string;
   cardFile: string;
+  /** What each chapter of the book tells; only the build of a character of a book has it. */
+  mapFile: string;
 }
 
 export function buildPaths(persona: PersonaPaths, buildId: string): BuildPaths {
@@ -51,5 +53,6 @@ export function buildPaths(persona: PersonaPaths, buildId: string): BuildPaths {
     profileFile: join(dir, 'profile.md'),
     exemplarsFile: join(dir, 'exemplars.json'),
     cardFile: join(dir, 'card.json'),
+    mapFile: join(dir, 'map.json'),
   };
 }

@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
  * ones that spend the owner's money, change what readers talk to, or touch the Claude API key.
  * The owner's own `!` commands do not pass through hooks.
  *
- * - `study` (unless only `--estimate`) and `eval` call the model at a price. The owner runs them:
- *   the session is told to hand over the command with its expected cost.
+ * - `study` and `book-study` (unless only `--estimate`) and `eval` call the model at a price. The
+ *   owner runs them: the session is told to hand over the command with its expected cost.
  * - `activate` changes the build every reader talks to, and a letter posted to the API calls the
  *   model unless the API runs as `pnpm demo`: both are put to the owner first.
  * - The root `.env` holds the API key: a command that names it is put to the owner first. Loading
@@ -24,7 +24,9 @@ const withoutHeredocs = command
 /** The commands it runs, quoted text set aside, so that a message naming a command is no run of it. */
 const steps = withoutHeredocs.replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, 'Q').split(/&&|\|\||[;|\n]/);
 
-const ENGINE_COMMAND = /(?:\bengine|[\\/]cli[\\/]main\.js)\s+(study|eval|activate)\b/;
+const ENGINE_COMMAND = /(?:\bengine|[\\/]cli[\\/]main\.js)\s+(book-study|study|eval|activate)\b/;
+/** The commands that may run with `--estimate` alone: they then only count tokens. */
+const ESTIMATED = new Set(['study', 'book-study']);
 const LETTER_TO_API = /\b(?:curl|wget|Invoke-RestMethod|Invoke-WebRequest)\b[^\n]*\/messages\b/i;
 const ENV_FILE = /(?<![\w.=-])\.env(?![\w.-])/;
 
@@ -39,7 +41,7 @@ function engineDecision(step) {
         'Activating a build changes the persona every reader talks to. Do it only after the owner has read the build and agreed.',
     };
   }
-  if (subcommand === 'study' && /\s--estimate\b/.test(step)) return null;
+  if (ESTIMATED.has(subcommand) && /\s--estimate\b/.test(step)) return null;
   return {
     decision: 'deny',
     reason: `pnpm engine ${subcommand} calls the model and spends the owner's money. The owner runs paid commands: give them the exact command and its expected cost (packages/engine/CLAUDE.md), and they run it themselves.`,

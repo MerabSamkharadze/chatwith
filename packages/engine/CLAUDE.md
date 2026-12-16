@@ -6,17 +6,20 @@ bound of each kind of call are in `src/model/model-settings.ts`.
 
 ## Where things are
 
-| Path          | What it holds                                                                         |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `src/corpus`  | Loading a corpus; `quotations.ts` checks a quotation word for word against it         |
-| `src/study`   | The study: reading notes, facet reports, the profile, the exemplar passages, the card |
-| `src/persona` | Persona definitions and builds; `PersonaLibrary` knows the active build               |
-| `src/prompt`  | The standing prompt (`system-prompt.ts`) and the context of one conversation          |
-| `src/chat`    | `ConversationEngine`: one model call per reply, streamed                              |
-| `src/eval`    | The question bank, the automatic checks, the judge and the report                     |
-| `src/model`   | The gateway to the API, prices, and the usage ledger                                  |
-| `src/sample`  | A sample persona and `ScriptedGateway`: tests and `pnpm demo` run on them             |
-| `src/cli`     | `pnpm engine`                                                                         |
+| Path                  | What it holds                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/corpus`          | Loading a corpus; `quotations.ts` checks a quotation word for word against it                   |
+| `src/work`            | A book (`Work`): its chapters, cut from a prepared text                                         |
+| `src/study`           | The study of a person from history, and the build steps every kind of persona shares            |
+| `src/book-study`      | The study of a book: notes on every chapter for all its characters, then the cast               |
+| `src/character-study` | The build of a character, made from the notes on the book                                       |
+| `src/persona`         | Persona definitions (`kind`: `historical` or `character`) and builds; `PersonaLibrary`          |
+| `src/prompt`          | The standing prompt of each kind, the conduct both share, and the context of one conversation   |
+| `src/chat`            | `ConversationEngine`: a reply streamed, after the book's tools when a character uses them       |
+| `src/eval`            | The question bank, the automatic checks, the judge and the report                               |
+| `src/model`           | The gateway to the API, prices, and the usage ledger                                            |
+| `src/sample`          | A sample persona, a sample book and its character, and `ScriptedGateway`: tests and `pnpm demo` |
+| `src/cli`             | `pnpm engine`                                                                                   |
 
 ## What costs money
 
@@ -32,21 +35,57 @@ five minutes), $0.20 to read what is stored. A batch costs half. Measured on Ili
 | A reader's first letter after an hour's pause            | about $0.49 to store the prompt |
 | Each later letter                                        | about $0.012, plus the reply    |
 
-`pnpm engine prompt <persona>` counts the standing prompt and prices it without running it. Only
-the owner runs `study` (except `--estimate`) and `eval`; the root CLAUDE.md says why.
+Estimated for a character, not measured yet (Opus throughout):
+
+| Work                                                              | Estimate                                   |
+| ----------------------------------------------------------------- | ------------------------------------------ |
+| Study of a short novel (_A Study in Scarlet_, 109K tokens), batch | about $1.3, of which $0.22 is the reading  |
+| A character's build (facets, profile, passages, card)             | about $2.5–3                               |
+| Evaluation of a character (22 questions)                          | about $1.5–2                               |
+| A letter that opens a chapter                                     | about $0.02–0.05 more, the chapter's input |
+
+`pnpm engine prompt <persona>` counts the standing prompt, a character's tools included, and
+prices it without running it; `pnpm engine book-study <work> --estimate` sizes the reading of a
+book. Only the owner runs `study` and `book-study` (except `--estimate`) and `eval`; the root
+CLAUDE.md says why.
 
 ## The standing prompt
 
-`buildSystemPrompt` returns two blocks, each the end of a cached prefix. First the voice, shared by
+`buildSystemPrompt` returns two blocks, each the end of a cached prefix, and leaves the work to
+`historicalPrompt` or `characterPrompt`. For a person from history, first the voice, shared by
 both modes: the stage, the character study (`profile.md`), the passages (`exemplars.json`), the
 core texts in full (`coreTexts` in `persona.json`), the titles of the other writings, how to
-answer, and the output format. Then where he stands in this mode: `observer` or `his_era`.
+answer, and the output format. Then where he stands in this mode: `observer` or `his_era`. For a
+character, the voice holds the study, the character's lines, the map of the book (`map.json`) and
+the rules of keeping to the book; the second block is `after_story`. What both kinds share (the
+form of a letter, the honest answer, the reader in trouble, the output) is in `conduct.ts`, and
+each takes what differs as an argument.
 `buildConversationContext` adds the greeting, the page language and, for the observer, the date,
 inside the conversation after the first letter, so the two blocks stay the same for every
 conversation.
 
+A character's requests also carry the tools of its book (`chat/book-tools.ts`), which are part of
+the cached prefix. The steps in which the model used them are kept in the conversation's trace
+and sent back unchanged in every later turn.
+
 A reader's conversation stores the prompt for an hour (`READER_CONVERSATION`); an evaluation, for
 five minutes. Every change to the blocks is paid again by the next letter of every conversation.
+The snapshots in `src/prompt/__snapshots__/` hold every prompt; a change to one is a change to
+what is paid for.
+
+## Books and characters
+
+- A book is `works/<id>/`, outside git: `work.json`, then `pnpm engine work add <id> <file>` cuts
+  a text whose chapters open with `# Title` into `chapters/`. [works/README.md](../../works/README.md)
+  has the format.
+- `pnpm engine book-study <id> [--batch] [--limit n]` reads each chapter once for all its
+  characters into `works/<id>/study/notes/`, then makes `cast.json`. Evidence and lines that are
+  not word for word in the chapter are dropped. `pnpm engine work <id>` shows how far it is and
+  lists the cast.
+- A character is `personas/<id>/persona.json` with `kind: "character"`, a `workId` and the
+  `castId` of the cast. `pnpm engine study <id>` makes a build from the notes; it reads nothing.
+- The English title and author and the year of the book are in the reading prompt: changing them
+  reads the book again. The Georgian title is shown only to readers.
 
 ## Builds
 
@@ -64,11 +103,13 @@ five minutes. Every change to the blocks is paid again by the next letter of eve
 
 ## Evaluation
 
-- The bank is `eval/<persona>/questions.json`: 40 questions in 9 categories. Each has `letters`
-  and a `lookFor` that tells the judge what the exchange tests.
+- The bank is `eval/<persona>/questions.json`: Ilia's has 40 questions in 9 categories, Watson's 22
+  in 8. Each has `letters` and a `lookFor` that tells the judge what the exchange tests. The
+  categories and modes of a bank must be those of its persona's kind (`CATEGORIES_OF_KIND`).
 - Automatic checks (`src/eval/checks.ts`): assistant phrases, markup, length, unverified
-  quotations, language. Then one judge call per exchange scores character, manner, stance, honesty
-  and conversation from 1 to 5.
+  quotations, language, and for a character a run of more than 40 words of the book. Then one
+  judge call per exchange scores character, manner, stance, honesty and conversation from 1 to 5,
+  and for a character also `canon`, truth to the book.
 - Each run is kept in `data/eval/<persona>/<time>/` as `run.json` and `report.md`.
 - The judge sees what the reader saw: the greeting, then the letters and the replies. Runs before
   2026-12-10 were judged without the greeting.

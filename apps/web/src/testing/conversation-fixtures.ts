@@ -13,6 +13,7 @@ export function personaMessage(id: string, text: string, followUps: string[] = [
 
 export function readyPersona(id: string): ReadyPersona {
   return {
+    kind: 'historical',
     id,
     status: 'ready',
     name: { ka: 'ილია ჭავჭავაძე', en: 'Ilia Chavchavadze' },

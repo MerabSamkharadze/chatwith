@@ -1,9 +1,9 @@
 import { countWords } from '../../corpus/text.js';
-import { describePersona, type PersonaSnapshot } from '../../persona/persona-library.js';
+import { describePersona, type HistoricalPersona } from '../../persona/persona-library.js';
 import { count, table } from '../format.js';
 
-/** Shows what the corpus of a persona holds. */
-export function showCorpus(persona: PersonaSnapshot): void {
+/** Shows what the corpus of a person from history holds. */
+export function showCorpus(persona: HistoricalPersona): void {
   const { definition, corpus } = persona;
   console.log(
     table([

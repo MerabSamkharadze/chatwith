@@ -1,9 +1,9 @@
 import { readdir } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PersonaLibrary } from '../../persona/persona-library.js';
 import { personaPaths } from '../../persona/persona-paths.js';
 import {
   createTemporarySampleWorkspace,
+  readSampleHistorical,
   SAMPLE_PERSONA_ID,
   ScriptedGateway,
   type TemporarySampleWorkspace,
@@ -27,7 +27,7 @@ describe('runStudy', () => {
     const gateway = new ScriptedGateway(() => {
       throw new Error('An estimate must not ask the model anything');
     });
-    const persona = await new PersonaLibrary(sample.workspace).get(SAMPLE_PERSONA_ID);
+    const persona = await readSampleHistorical(sample.workspace);
     const { buildsDir } = personaPaths(sample.workspace, SAMPLE_PERSONA_ID);
     const buildsBefore = await readdir(buildsDir);
 

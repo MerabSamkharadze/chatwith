@@ -13,14 +13,14 @@
       <app-avatar class="head__avatar" [monogram]="locale.pick(person.monogram)" />
       <h1 class="head__name">{{ locale.pick(person.name) }}</h1>
       <p class="head__facts">
-        <span>{{ lifespan() }}</span>
+        <span>{{ origin() }}</span>
         <span>{{ locale.pick(person.role) }}</span>
       </p>
     </section>
 
     <div class="start">
       @if (person.status === 'ready') {
-        <button type="button" class="start__button" [disabled]="starting()" (click)="start()">
+        <button type="button" class="start__button" [disabled]="starting()" (click)="start(person)">
           <app-icon name="plus" />
           <span>{{ text.newChat }}</span>
         </button>

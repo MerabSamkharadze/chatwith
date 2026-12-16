@@ -4,9 +4,17 @@ import { mapWithLimit } from '../concurrency.js';
 import { ModelError } from '../model/model-error.js';
 import { complete, readStructured, type ModelGateway } from '../model/model-gateway.js';
 import { EVALUATION_CONVERSATION } from '../model/model-settings.js';
+import { MAX_QUOTED_WORDS } from '../chat/reply-format.js';
 import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
-import { checkReply, type Finding } from './checks.js';
-import { assessmentRequest, assessmentSchema, type Assessment, type Exchange } from './judge.js';
+import { checkReply, type CheckSource, type Finding } from './checks.js';
+import {
+  ASSESSMENT_FORMATS,
+  assessmentRequest,
+  CRITERIA_OF_KIND,
+  type Assessment,
+  type Criterion,
+  type Exchange,
+} from './judge.js';
 import type { Question } from './question.js';
 
 /** How many exchanges run at a time once the standing prompt has been stored. */
@@ -29,6 +37,8 @@ export interface ExchangeResult {
 export interface EvaluationRun {
   personaId: string;
   buildId: string;
+  /** What the replies were assessed on, which depends on the kind of persona. */
+  criteria: readonly Criterion[];
   startedAt: string;
   finishedAt: string;
   results: ExchangeResult[];
@@ -60,6 +70,7 @@ export class Evaluation {
     return {
       personaId: this.persona.definition.id,
       buildId: this.persona.build.manifest.id,
+      criteria: CRITERIA_OF_KIND[this.persona.kind],
       startedAt,
       finishedAt: new Date().toISOString(),
       results,
@@ -83,7 +94,10 @@ export class Evaluation {
   async #exchange(question: Question, { assess }: EvaluationOptions): Promise<ExchangeResult> {
     const { greeting, replies, failure } = await this.#converse(question);
     const findings = replies.flatMap((reply, index) =>
-      checkReply({ reply, letters: question.letters.slice(0, index + 1) }, this.persona.corpus),
+      checkReply(
+        { reply, letters: question.letters.slice(0, index + 1) },
+        checkSourceOf(this.persona),
+      ),
     );
     const assessment =
       assess && replies.length > 0 ? await this.#assess({ question, greeting, replies }) : null;
@@ -111,10 +125,23 @@ export class Evaluation {
   async #assess(exchange: Exchange): Promise<Assessment | null> {
     try {
       const request = assessmentRequest(this.persona, exchange);
-      return readStructured(await complete(this.gateway, request), assessmentSchema);
+      return readStructured(
+        await complete(this.gateway, request),
+        ASSESSMENT_FORMATS[this.persona.kind],
+      );
     } catch (error) {
       if (error instanceof ModelError) return null;
       throw error;
     }
   }
+}
+
+/**
+ * What the replies of a persona are checked against: a person from history
+ * quotes their own writings at any length, a character quotes the book briefly.
+ */
+function checkSourceOf(persona: ReadyPersonaSnapshot): CheckSource {
+  return persona.kind === 'historical'
+    ? { passages: persona.corpus, maxQuotedWords: null }
+    : { passages: persona.work, maxQuotedWords: MAX_QUOTED_WORDS };
 }

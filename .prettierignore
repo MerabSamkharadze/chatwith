@@ -12,5 +12,8 @@ pnpm-lock.yaml
 /eval/
 /data/
 
+# Prompts recorded by tests, byte for byte as the model receives them
+__snapshots__/
+
 # Design export kept beside the project
 /*.html

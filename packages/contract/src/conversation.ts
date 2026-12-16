@@ -31,8 +31,8 @@ export const SOURCE_GENRES = [
 /** Kind of text a source document is. */
 export type SourceGenre = (typeof SOURCE_GENRES)[number];
 
-/** The work a reply rests on, shown beside it. */
-export interface ReplySource {
+/** A writing of a person from history that a reply rests on. */
+export interface WritingSource {
   documentId: string;
   title: string;
   genre: SourceGenre;
@@ -40,6 +40,25 @@ export interface ReplySource {
   period: string;
   /** One sentence on how the reply relates to the work. */
   note: string;
+}
+
+/** A chapter of the book that a character's reply rests on. */
+export interface ChapterSource {
+  chapterId: string;
+  /** The title of the chapter, as the book gives it. */
+  title: string;
+  /** One sentence on how the reply relates to the chapter. */
+  note: string;
+}
+
+/**
+ * What a reply rests on, shown beside it. The two are told apart by their id,
+ * so that sources stored before chapters existed read as they were written.
+ */
+export type ReplySource = WritingSource | ChapterSource;
+
+export function isChapterSource(source: ReplySource): source is ChapterSource {
+  return 'chapterId' in source;
 }
 
 export interface UserMessage {

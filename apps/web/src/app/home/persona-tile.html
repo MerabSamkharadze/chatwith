@@ -4,7 +4,7 @@
   <app-avatar class="tile__avatar" [monogram]="locale.pick(face.monogram)" />
   <span class="tile__name">{{ locale.pick(face.name) }}</span>
   <span class="tile__role">{{ locale.pick(face.role) }}</span>
-  <span class="tile__years">{{ lifespan() }}</span>
+  <span class="tile__origin">{{ origin() }}</span>
   @if (!ready()) {
     <span class="tile__badge">{{ locale.text().soon }}</span>
   }

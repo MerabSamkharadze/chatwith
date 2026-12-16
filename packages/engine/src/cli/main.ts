@@ -3,19 +3,33 @@ import { parseArgs } from 'node:util';
 import { CONVERSATION_MODES, type ConversationMode } from '@marginalia/contract';
 import { QUESTION_CATEGORIES, type Question } from '../eval/question.js';
 import { ModelNotConfiguredError } from '../model/model-error.js';
-import { isReady, PersonaLibrary, type ReadyPersonaSnapshot } from '../persona/persona-library.js';
+import {
+  isReady,
+  PersonaLibrary,
+  type HistoricalPersona,
+  type ReadyPersonaSnapshot,
+} from '../persona/persona-library.js';
 import { anthropicGatewayOf, usageLedgerOf } from '../runtime.js';
+import { loadWork } from '../work/work.js';
 import { resolveWorkspace } from '../workspace.js';
+import { runBookStudy, showBookStudy } from './commands/book-study.js';
 import { showCorpus } from './commands/corpus.js';
 import { runEvaluation } from './commands/evaluate.js';
 import { showPromptSize } from './commands/prompt.js';
 import { runStudy } from './commands/study.js';
 import { showUsage } from './commands/usage.js';
+import { addWorkText, showWork } from './commands/work.js';
 
 const HELP = `Usage: pnpm engine <command>
 
+  work add <work> <file>        add the text of a book: a file whose chapters open with "# " lines (costs nothing)
+  work <work>                   the chapters of a book, how far its study has come, and its cast
+  book-study <work>             read a book once for all its characters, then make its cast
+      --estimate                only say how large the remaining reading is (costs nothing)
+      --limit <n>               read at most n parts in this run
+      --batch                   send the reading as a batch at half the price; collect it with a later run
   corpus <persona>              what the corpus of a persona holds
-  study <persona>               make a build: read the corpus, then write the facet reports, the character study, the passages and the card
+  study <persona>               make a build: the facet reports, the character study, the passages and the card, after reading the corpus of a person from history (a character of a book is built from the study of its book)
       --estimate                only say how large the remaining reading is (costs nothing)
       --limit <n>               read at most n parts in this run
       --batch                   send the reading as a batch at half the price; collect it with a later run
@@ -29,7 +43,7 @@ const HELP = `Usage: pnpm engine <command>
       --no-judge                automatic checks only
   usage                         what the model calls so far have cost
 
-The commands study, prompt and eval call the model and need its key in .env at the root of the repository.`;
+The commands book-study, study, prompt and eval call the model and need its key in .env at the root of the repository.`;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -52,8 +66,21 @@ const gateway = anthropicGatewayOf(workspace);
 async function main(): Promise<void> {
   const [command, personaId, buildId] = positionals;
   switch (command) {
+    case 'work':
+      return runWork(positionals.slice(1));
+    case 'book-study':
+      return runBookStudy(
+        gateway,
+        workspace,
+        await loadWork(workspace, required(personaId, 'work')),
+        {
+          batch: values.batch,
+          limit: limit(),
+          estimate: values.estimate,
+        },
+      );
     case 'corpus':
-      return showCorpus(await library.get(required(personaId, 'persona')));
+      return showCorpus(await historicalPersona(required(personaId, 'persona')));
     case 'study':
       return runStudy(gateway, workspace, await library.get(required(personaId, 'persona')), {
         buildId: values.build,
@@ -85,6 +112,25 @@ async function main(): Promise<void> {
     default:
       console.log(HELP);
   }
+}
+
+async function runWork([action, workId, file]: readonly (string | undefined)[]): Promise<void> {
+  if (action === 'add') {
+    return addWorkText(workspace, required(workId, 'work'), required(file, 'file'));
+  }
+  const work = await loadWork(workspace, required(action, 'work'));
+  showWork(work);
+  await showBookStudy(gateway, workspace, work);
+}
+
+async function historicalPersona(personaId: string): Promise<HistoricalPersona> {
+  const persona = await library.get(personaId);
+  if (persona.kind !== 'historical') {
+    throw new Error(
+      `${personaId} is a character of a book, which has no corpus: pnpm engine work ${persona.definition.workId}`,
+    );
+  }
+  return persona;
 }
 
 async function readyPersona(personaId: string): Promise<ReadyPersonaSnapshot> {

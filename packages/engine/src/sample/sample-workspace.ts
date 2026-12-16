@@ -3,10 +3,12 @@ import { CORPUS_MANIFEST_FILE } from '../corpus/corpus.js';
 import type { CorpusManifest } from '../corpus/document.js';
 import { writeJson, writeText } from '../files.js';
 import type { BuildManifest, BuiltCard, Exemplar } from '../persona/persona-build.js';
-import type { PersonaDefinition } from '../persona/persona-definition.js';
+import type { HistoricalDefinition } from '../persona/persona-definition.js';
 import { PersonaLibrary } from '../persona/persona-library.js';
 import { buildPaths, personaPaths } from '../persona/persona-paths.js';
 import { workspaceAt, type Workspace } from '../workspace.js';
+import { writeSampleBook } from './sample-book.js';
+import { writeSampleCharacter } from './sample-character.js';
 
 export const SAMPLE_PERSONA_ID = 'sample';
 export const SAMPLE_LETTER_ID = 'pirveli-tserili';
@@ -20,10 +22,12 @@ const SOURCE = {
   retrievedOn: '2026-01-01',
 };
 
-const definition: PersonaDefinition = {
+const definition: HistoricalDefinition = {
+  kind: 'historical',
   id: SAMPLE_PERSONA_ID,
   name: { ka: 'სანიმუშო ხმა', en: 'A Sample Voice' },
   shortName: { ka: 'ნიმუში', en: 'the Sample' },
+  pronoun: 'he',
   born: 1820,
   died: 1890,
   places: { ka: 'გამოგონილი ქალაქი', en: 'An invented town' },
@@ -132,14 +136,15 @@ const card: BuiltCard = {
 };
 
 export interface SampleWorkspaceOptions {
-  /** Whether the persona's build is active, so that it can be talked to. */
+  /** Whether the builds of the personas are active, so that they can be talked to. */
   ready: boolean;
 }
 
 /**
- * Writes a small workspace into `root`: one invented persona with its
- * writings and a finished build. Tests and the demonstration server use it in
- * place of real material.
+ * Writes a small workspace into `root`: one invented person from history with
+ * writings and a finished build, and one invented book with a character that
+ * has a finished build. Tests and the demonstration server use it in place of
+ * real material.
  */
 export async function writeSampleWorkspace(
   root: string,
@@ -149,6 +154,7 @@ export async function writeSampleWorkspace(
   const persona = personaPaths(workspace, SAMPLE_PERSONA_ID);
   const build = buildPaths(persona, SAMPLE_BUILD_ID);
   await Promise.all([
+    writeSampleBook(workspace),
     writeJson(persona.definitionFile, definition),
     writeJson(join(persona.corpusDir, CORPUS_MANIFEST_FILE), manifest),
     ...manifest.documents.map((document) =>
@@ -159,6 +165,7 @@ export async function writeSampleWorkspace(
     writeJson(build.exemplarsFile, exemplars),
     writeJson(build.cardFile, card),
   ]);
+  await writeSampleCharacter(workspace, ready);
   if (ready) await new PersonaLibrary(workspace).activate(SAMPLE_PERSONA_ID, SAMPLE_BUILD_ID);
   return workspace;
 }

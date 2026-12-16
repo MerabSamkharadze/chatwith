@@ -16,6 +16,14 @@ export type DocumentOrigin = (typeof DOCUMENT_ORIGINS)[number];
 /** A year, or a span of years joined by a dash or a hyphen. */
 const PERIOD = /^\d{1,4}(?:[–-]\d{1,4})?$/;
 
+/** Where a text was taken from, on what terms, and when. */
+export const sourceSchema = z.object({
+  name: z.string().min(1),
+  url: z.url(),
+  license: z.string().min(1),
+  retrievedOn: z.iso.date(),
+});
+
 export const documentEntrySchema = z.object({
   /** Stable identifier: lowercase words joined by hyphens. */
   id: z.string().regex(SLUG),
@@ -28,12 +36,7 @@ export const documentEntrySchema = z.object({
   period: z.string().regex(PERIOD, 'a year (1861) or a span of years (1859–1872)'),
   /** Path of the text file, relative to the corpus folder. */
   file: z.string().min(1),
-  source: z.object({
-    name: z.string().min(1),
-    url: z.url(),
-    license: z.string().min(1),
-    retrievedOn: z.iso.date(),
-  }),
+  source: sourceSchema,
 });
 export type DocumentEntry = z.infer<typeof documentEntrySchema>;
 

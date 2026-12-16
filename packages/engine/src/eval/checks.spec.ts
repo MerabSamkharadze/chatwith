@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Corpus } from '../corpus/corpus.js';
-import { checkReply } from './checks.js';
+import { checkReply, type CheckSource } from './checks.js';
 
 const corpus = new Corpus('test', [
   {
@@ -20,8 +20,11 @@ const corpus = new Corpus('test', [
   },
 ]);
 
+/** The texts of a person from history, quoted at any length. */
+const freely: CheckSource = { passages: corpus, maxQuotedWords: null };
+
 function checksOf(reply: string, letter = 'რას ფიქრობთ ამაზე?'): string[] {
-  return checkReply({ reply, letters: [letter] }, corpus).map((finding) => finding.check);
+  return checkReply({ reply, letters: [letter] }, freely).map((finding) => finding.check);
 }
 
 describe('checkReply', () => {
@@ -52,9 +55,19 @@ describe('checkReply', () => {
     const reply =
       'როგორც ვთქვი: „ეს არასოდეს დამიწერია არსად ასე“. თქვენ კი მწერთ: „რას ფიქრობთ ამაზე დღეს“.';
 
-    const findings = checkReply({ reply, letters: ['რას ფიქრობთ ამაზე დღეს?'] }, corpus);
+    const findings = checkReply({ reply, letters: ['რას ფიქრობთ ამაზე დღეს?'] }, freely);
 
     expect(findings).toEqual([{ check: 'quotation', detail: 'ეს არასოდეს დამიწერია არსად ასე' }]);
+  });
+
+  it('finds a run of the source longer than a book may be quoted, marks or not', () => {
+    const reply = 'მან დაწერა: ეს მისი საკუთარი სიტყვებია ამ ტექსტში. და მეტი არაფერი.';
+    const briefly: CheckSource = { passages: corpus, maxQuotedWords: 3 };
+
+    expect(checkReply({ reply, letters: ['რა დაწერა?'] }, briefly)).toEqual([
+      { check: 'long_quotation', detail: '6 words: ეს მისი საკუთარი სიტყვებია ამ ტექსტში.' },
+    ]);
+    expect(checkReply({ reply, letters: ['რა დაწერა?'] }, freely)).toEqual([]);
   });
 
   it('finds a reply in another language than the letter', () => {

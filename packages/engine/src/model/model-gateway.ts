@@ -1,13 +1,22 @@
 import { z } from 'zod';
 import { ModelOutputIncompleteError, type ModelError } from './model-error.js';
-import type { ModelRequest } from './model-request.js';
+import type { ModelRequest, ToolCall } from './model-request.js';
 import type { TokenUsage } from './token-usage.js';
+
+/** The model stopped to call tools; it answers once it has their results. */
+export interface ToolUse {
+  /** The model's turn as the service returned it; see `ToolStep`. */
+  modelContent: readonly unknown[];
+  calls: readonly ToolCall[];
+}
 
 /** A finished reply of the model. */
 export interface ModelReply {
   text: string;
   /** One entry per model run that was billed for this reply. */
   usage: TokenUsage[];
+  /** Present when the model called tools instead of answering. */
+  toolUse?: ToolUse;
 }
 
 export type ModelStreamEvent =

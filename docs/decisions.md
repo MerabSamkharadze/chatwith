@@ -9,10 +9,16 @@ new decision here with its date. Where the project stands is in [status.md](stat
 which the repository and the package scope `@marginalia/*` keep for now; renaming them is a
 change of its own.
 
-**One persona first, measured before growing** (2026-12-09). Ilia Chavchavadze alone, until the
-evaluation shows how faithfully a character can be rebuilt from a corpus. The persona builder
-stays general, so that later voices, including ones readers build from their own sources, use the
-same engine.
+**One persona first, measured before growing** (2026-12-09; reopened 2026-12-16, see the next
+decision). Ilia Chavchavadze alone, until the evaluation shows how faithfully a character can be
+rebuilt from a corpus. The persona builder stays general, so that later voices, including ones
+readers build from their own sources, use the same engine.
+
+**Characters of books, Watson first** (2026-12-16). The owner wants any character of any book to be
+talked to, and the project to be built into the Saba app over its catalogue. A persona is now of a
+kind: `historical` (Ilia) or `character`, a character of a book rebuilt from the book. The pilot
+is Dr Watson of _A Study in Scarlet_ (the English original, in the public domain), then Luarsab
+Tatkaridze of Ilia's „კაცია-ადამიანი?!". Ilia's prompts stay byte for byte as they were.
 
 **Text only** (2026-12-09). Letters, no audio voice; the composer has no microphone.
 
@@ -23,9 +29,15 @@ wrapped for phones. The browser talks only to the API, which holds the key.
 world since its death, knows what is generally known, and keeps the convictions it had in life.
 This is the main mode. In _its own time_ (`his_era`) it knows nothing of what came later.
 
-**Every chat is held today** (2026-12-10). The owner wants no choice of era: the web client
-opens every chat in the observer mode and shows no mode at all. The engine keeps both modes, and
-17 of the 40 evaluation questions are still put in his own time.
+**After the story** (2026-12-16). A character of a book has one mode, `after_story`: it speaks from
+its own world, some time after the last page, and knows nothing beyond that world. The owner chose
+it over a character who has watched our time.
+
+**Every chat is held in the persona's main mode** (2026-12-10; widened 2026-12-16). The owner
+wants no choice of era: the web client opens a chat in the first mode of the persona's card and
+shows no mode at all. That is the observer for a person from history, as before, and the time
+after the story for a character. The engine keeps Ilia's two modes, and 17 of his 40 evaluation
+questions are still put in his own time.
 
 **A chat, not letters** (2026-12-10). The owner did not like the first interface, letters on
 paper, and asked for a chat that is simple and intuitive, without extra text or descriptions, in a
@@ -61,21 +73,65 @@ advice on voting.
 `own` text. Testimony and later commentary inform the study and are never quoted as his. The
 study checks every quotation in its notes word for word and drops those that are not in the text.
 
+**A character keeps to the book, and fills only its silences** (2026-12-16). What the book tells is
+fixed: events, names, places, order, who said what. Where the book is silent the character may
+fill in small things from its character (a thought, a feeling, the particulars of a day), never
+against the book, and adds no event of weight. It knows only what it saw or was told in the story.
+The honest answer to a sincere "are you an AI?" holds for characters too: an AI model writes the
+letters, drawing on the book.
+
+**Only this book is the character's past** (2026-12-16). Sequels, other books and adaptations have
+not happened in its world. The model knows the whole Holmes canon; Watson of this build has lived
+only _A Study in Scarlet_, and knows no Mary Morstan and no Mycroft.
+
+**A book is quoted briefly** (2026-12-16). The books of Saba's catalogue are not free, so the rule
+holds from the pilot on: a character quotes at most 40 words at a time (`MAX_QUOTED_WORDS`) and
+declines, in character, to copy out a chapter. The evaluation of a character counts every run of
+more than 40 words of the book in a reply (`long_quotation`). The books stay out of the repository
+(`works/`).
+
 ## The engine
 
-**Opus 5.5 for every call** (2026-12-09). A cheaper model only if the owner chooses one.
+**Opus 5.5 for every call** (2026-12-09). A cheaper model only if the owner chooses one. The pilot
+of characters runs on Opus too (2026-12-16); a cheaper model for the study of a book or for chat
+is to be weighed later, on the evaluation.
 
 **A prose study and real passages, not a rule sheet** (2026-12-09). The standing prompt holds the
 character study, passages of his own writing, a few texts in full and the titles of the rest. No
 invented sample dialogues.
 
-**No retrieval at chat time, for now** (2026-12-09). Character runs across many texts rather than
-one fragment; embeddings are weaker for Georgian, and Postgres has no Georgian stemmer; the
-standing prompt is stored by the prompt cache and shared by every conversation. The price: about
-$0.5 when a conversation starts after a pause, against a few cents for a small retrieval prompt.
-If questions about his works or his life fail in the evaluation, the next step is a tool with which
-the model opens one of his texts by its id; the titles are already in the prompt, so no
-embeddings are needed.
+**No retrieval at chat time, for now** (2026-12-09; taken further for books on 2026-12-16, see
+below). Character runs across many texts rather than one fragment; embeddings are weaker for
+Georgian, and Postgres has no Georgian stemmer; the standing prompt is stored by the prompt cache
+and shared by every conversation. The price: about $0.5 when a conversation starts after a pause,
+against a few cents for a small retrieval prompt. If questions about his works or his life fail
+in the evaluation, the next step is a tool with which the model opens one of his texts by its id;
+the titles are already in the prompt, so no embeddings are needed.
+
+**A book is studied once, for all its characters** (2026-12-16). Reading the book is the costly
+step, so `book-study` reads each chapter once and notes every character in it, with each piece of
+evidence and each line checked word for word against the chapter; one more call makes the cast.
+A character's build then needs no reading of its own: its facets, profile, passages and card are
+made from the notes on it. A second character of the same book costs only its build.
+
+**A character reads its book through tools** (2026-12-16). This is the step the decision above
+named, taken for books: a character's standing prompt holds its study, its lines and a map of the
+book (what each chapter tells), and the model opens a chapter (`open_chapter`) or searches the
+whole book for a phrase (`find_in_book`) when a particular of the book is at stake. The search is
+a plain match on the normalised text, with no embeddings, so it works in Georgian as in English. A
+whole novel in the prompt would cost far more on every letter. Ilia has no tools; his prompt is
+unchanged.
+
+**Tool steps stay in the conversation as the model made them** (2026-12-16). Opus 5.5 binds its
+reasoning to the conversation it was made in, and the prompt cache matches a prefix. So each step
+in which the model called tools is kept in the conversation's trace, its turn exactly as the
+service returned it, and every later turn sends it back unchanged: the conversation only grows.
+A reply may use the tools at most four times (`MAX_TOOL_STEPS`); after that the model must answer.
+
+**Every prompt is kept in a file beside its test** (2026-12-16). `prompt-snapshots.spec.ts`
+renders the standing prompts, the study requests and the judge of both kinds of persona into
+`src/prompt/__snapshots__/`. A change to what is paid for shows as a change to a file; the files
+are updated only for a change that is meant.
 
 **The prompt is stored for an hour for readers and five minutes for evaluations** (2026-12-09).
 Readers pause between letters; an evaluation sends its letters back to back.

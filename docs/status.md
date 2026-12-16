@@ -3,7 +3,7 @@
 What is built, what is being checked, and what comes next. Update this file when a milestone
 lands or a plan changes. The reasons behind the choices are in [decisions.md](decisions.md).
 
-_Last updated: 2026-12-10._
+_Last updated: 2026-12-16._
 
 ## Built
 
@@ -25,6 +25,27 @@ _Last updated: 2026-12-10._
   mode and 58K in his own time, and is stored between letters.
 - Evaluation: 40 questions in 9 categories, automatic checks and a judge call.
 - Usage ledger: every call is recorded with its tokens and price.
+
+**Characters of books** (`packages/engine`, 2026-12-16; nothing paid has run yet)
+
+- A persona is `historical` or a `character` of a book (`persona.json` has a `kind`), and the
+  prompts say he or she as the persona's `pronoun` asks. Ilia's prompts are unchanged byte for
+  byte, as the snapshots in `src/prompt/__snapshots__/historical/` show.
+- Books (`works/<id>/`, not in git): `pnpm engine work add` cuts a prepared text into chapters.
+  Two are added: _A Study in Scarlet_ (14 chapters, 43,209 words, Project Gutenberg #244) and
+  „კაცია-ადამიანი?!" (15 chapters, 22,228 words, Wikisource). How they were prepared is in
+  [works/README.md](../works/README.md).
+- Study of a book (`pnpm engine book-study`): notes on every chapter for all its characters, then
+  the cast. A character's build (`pnpm engine study <character>`) is made from those notes and
+  keeps a map of the book.
+- Chat: a character's standing prompt holds its study, its lines and the map; the model reads the
+  book through `open_chapter` and `find_in_book`, and a reply may rest on a chapter.
+- Evaluation of a character: categories of its own, a `canon` score from the judge and a
+  `long_quotation` check. Watson's bank is `eval/watson/questions.json` (22 questions).
+- `personas/watson/persona.json` is written; its `castId` is to be checked against the cast.
+- Sample: an invented book of three chapters and its character, Elene, for the tests and the demo.
+- Web: a character's tile and page show its book and year where a person from history shows the
+  years of the life; a reply's chapter is shown under it; a chat opens in the persona's main mode.
 
 **API** (`apps/api`)
 
@@ -78,19 +99,38 @@ _Last updated: 2026-12-10._
 
 ## Next
 
-1. Measure the changes of 2026-12-10: one full evaluation, run by the owner (about $3.8), set
+1. The pilot of Watson, run by the owner:
+   - `pnpm engine book-study a-study-in-scarlet --batch`, then the same again to collect the
+     batch (about $1.3). `pnpm engine work a-study-in-scarlet` then lists the cast: check that
+     Watson's id there is `castId` in `personas/watson/persona.json`.
+   - `pnpm engine study watson` (about $2.5–3), then read `profile.md` before `activate`.
+   - `pnpm engine eval watson` (about $1.5–2).
+2. The pilot of Luarsab the same way (about $5): his `persona.json` and question bank first.
+3. Measure Ilia's changes of 2026-12-10: one full evaluation, run by the owner (about $3.8), set
    against `2026-12-09T20-41-39`. Slices of the three categories would cost nearly as much,
    because each run stores the standing prompt again; see
    [packages/engine/CLAUDE.md](../packages/engine/CLAUDE.md).
-2. Before anyone else gets a link:
+4. Characters, stage 2: what a character knows follows the reader's place in the book (no
+   spoilers), and a character of a series spans its books. The notes are kept by chapter already.
+5. Before anyone else gets a link:
    - Supabase: Postgres behind the `ConversationStore` interface and the usage ledger.
    - Invite-only sign-in, with the token checked by a NestJS guard.
    - A daily limit for each reader.
    - Hosting.
-3. A blind test with two or three readers.
+6. A blind test with two or three readers.
+7. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
+   each character. The open questions for Saba: whether its licences allow a model to process the
+   books, the format of the books, who approves a character and who pays for the model.
 
 ## Waiting on the owner's decision
 
+- The screens of a character (the book and year on the tile and the page, the chapter under a
+  reply): built in the app's existing style and checked in the demo, to be confirmed.
+- The Georgian names of the pilot: „ეტიუდი ალისფერ ტონებში" for the title of _A Study in Scarlet_,
+  "Is That a Man?!" for „კაცია-ადამიანი?!" in English, and Watson's names and role in
+  `personas/watson/persona.json`. The Georgian title is shown only to readers and may change at
+  any time; the English title and author and the year are in the reading prompt, so a change to
+  them makes the book be read again. Change those before the study, not after.
 - Whether the corpus texts may be published in the repository.
 - Design items from the export:
   - The dossier screen.
