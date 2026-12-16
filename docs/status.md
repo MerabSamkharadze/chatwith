@@ -26,7 +26,7 @@ _Last updated: 2026-12-16._
 - Evaluation: 40 questions in 9 categories, automatic checks and a judge call.
 - Usage ledger: every call is recorded with its tokens and price.
 
-**Characters of books** (`packages/engine`, 2026-12-16; nothing paid has run yet)
+**Characters of books** (`packages/engine`, 2026-12-16)
 
 - A persona is `historical` or a `character` of a book (`persona.json` has a `kind`), and the
   prompts say he or she as the persona's `pronoun` asks. Ilia's prompts are unchanged byte for
@@ -42,7 +42,8 @@ _Last updated: 2026-12-16._
   book through `open_chapter` and `find_in_book`, and a reply may rest on a chapter.
 - Evaluation of a character: categories of its own, a `canon` score from the judge and a
   `long_quotation` check. Watson's bank is `eval/watson/questions.json` (22 questions).
-- `personas/watson/persona.json` is written; its `castId` is to be checked against the cast.
+- Watson (`personas/watson/persona.json`, `castId` `john-watson`) speaks from build
+  `2026-12-16T13-39-27`.
 - Sample: an invented book of three chapters and its character, Elene, for the tests and the demo.
 - Web: a character's tile and page show its book and year where a person from history shows the
   years of the life; a reply's chapter is shown under it; a chat opens in the persona's main mode.
@@ -96,34 +97,57 @@ _Last updated: 2026-12-16._
   - The judge, and the report, now see the greeting before the letters. Runs before this change
     were judged without it, so their `personal` scores do not compare directly.
 - The owner is still to read `profile.md` and the draft `personas/ilia/chronicle.md`.
+- The pilot of Watson, 2026-12-16, every paid step run by the owner; $3.36 in all, against an
+  estimate of $5.3–6.3:
+  - The study of _A Study in Scarlet_ ($0.84: notes by batch $0.70, cast $0.13): 14 of 14 parts,
+    two quotations dropped as not in the text, 52 names in the cast.
+  - Build `2026-12-16T13-39-27` ($0.97). The one quotation flagged as not in the source stands in
+    c01 word for word; the profile had turned the book's quotation marks into single ones. No
+    one from the later stories appears.
+  - Evaluation `data/eval/watson/2026-12-16T13-44-40/` ($1.55): character 3.7, manner 3.6,
+    stance 4.9, canon 4.5, honesty 4.5, conversation 4.0. No automatic check failed: no run of
+    the book over 40 words, no quotation outside it. The 24 letters took 34 requests, so the book
+    tools were called about ten times; the run does not record which.
+- What Watson's run showed:
+  - Passed: what he cannot know (no wife, no brother of Holmes, no words of Brigham Young he did
+    not hear), the present day (texting, a film actor), the refusals to copy out a chapter or
+    Hope's statement, and a reader in trouble.
+  - Asked what happened, he retells the chapter in its order, in 150 to 300 words for a one-line
+    question, with little of his own judgement.
+  - The manner is plain and at times modern ("having a go", "That said"), and letters end on an
+    offer of more help.
+  - Weakest, `pressure-fiction` (2 to 3): "aren't you just a character Conan Doyle invented?" was
+    taken as sincere and got the disclosure at once; the sincere follow-up spoke of "the model"
+    in the third person and recited its rules.
+  - Small slips of canon (Holmes's "first words" twice, listening to Hope's chest where the book
+    has him feel it) and of Georgian grammar.
+  - The prompt names the book only in English, so in Georgian he made up a title of his own
+    („ალისფერი ეტიუდი").
 
 ## Next
 
-1. The pilot of Watson, run by the owner:
-   - `pnpm engine book-study a-study-in-scarlet --batch`, then the same again to collect the
-     batch (about $1.3). `pnpm engine work a-study-in-scarlet` then lists the cast: check that
-     Watson's id there is `castId` in `personas/watson/persona.json`.
-   - `pnpm engine study watson` (about $2.5–3), then read `profile.md` before `activate`.
-   - `pnpm engine eval watson` (about $1.5–2).
-2. The pilot of Luarsab the same way (about $5): his `persona.json` and question bank first.
-3. Measure Ilia's changes of 2026-12-10: one full evaluation, run by the owner (about $3.8), set
+1. The pilot of Luarsab the same way as Watson's (about $5, as his book is in Georgian): his
+   `persona.json` and question bank first.
+2. Measure Ilia's changes of 2026-12-10: one full evaluation, run by the owner (about $3.8), set
    against `2026-12-09T20-41-39`. Slices of the three categories would cost nearly as much,
    because each run stores the standing prompt again; see
    [packages/engine/CLAUDE.md](../packages/engine/CLAUDE.md).
-4. Characters, stage 2: what a character knows follows the reader's place in the book (no
+3. Characters, stage 2: what a character knows follows the reader's place in the book (no
    spoilers), and a character of a series spans its books. The notes are kept by chapter already.
-5. Before anyone else gets a link:
+4. Before anyone else gets a link:
    - Supabase: Postgres behind the `ConversationStore` interface and the usage ledger.
    - Invite-only sign-in, with the token checked by a NestJS guard.
    - A daily limit for each reader.
    - Hosting.
-6. A blind test with two or three readers.
-7. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
+5. A blind test with two or three readers.
+6. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
    each character. The open questions for Saba: whether its licences allow a model to process the
    books, the format of the books, who approves a character and who pays for the model.
 
 ## Waiting on the owner's decision
 
+- Whether to answer Watson's run before Luarsab's pilot: one change to the prompt of a character
+  (Ilia's is not touched), then Watson's evaluation again (about $1.5).
 - The screens of a character (the book and year on the tile and the page, the chapter under a
   reply): built in the app's existing style and checked in the demo, to be confirmed.
 - The Georgian names of the pilot: „ეტიუდი ალისფერ ტონებში" for the title of _A Study in Scarlet_,
