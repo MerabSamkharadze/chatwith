@@ -6,7 +6,9 @@ import {
   createTemporarySampleWorkspace,
   encodeReply,
   messageTextAt,
+  readReadySampleCharacter,
   readSamplePersona,
+  sampleReplies,
   ScriptedGateway,
   type TemporarySampleWorkspace,
 } from '../sample/index.js';
@@ -66,6 +68,7 @@ describe('Evaluation', () => {
     const run = await new Evaluation(gateway, persona).run(questions, { assess: true });
 
     expect(run.results.map((result) => result.replies.length)).toEqual([2, 1]);
+    expect(run.results.map((result) => result.toolCalls)).toEqual([[[], []], [[]]]);
     expect(run.results[0]?.findings.map((finding) => finding.check)).toEqual([
       'assistant_phrase',
       'assistant_phrase',
@@ -115,5 +118,26 @@ describe('Evaluation', () => {
     expect(report).toContain('Exchanges: 2. Without a full reply: 0. With automatic findings: 2.');
     expect(report).toContain('No exchange was assessed.');
     expect(report).toContain('- Finding (assistant_phrase): ძალიან კარგი კითხვაა');
+  });
+
+  it('keeps the book a character read before each reply, and the report shows it', async () => {
+    const character = await readReadySampleCharacter(sample.workspace);
+    const question: Question = {
+      id: 'canon',
+      category: 'canon',
+      mode: 'after_story',
+      language: 'ka',
+      letters: ['რა მოხდა მესამე თავში?'],
+      lookFor: 'What the third chapter tells.',
+    };
+
+    const run = await new Evaluation(new ScriptedGateway(sampleReplies), character).run(
+      [question],
+      { assess: false },
+    );
+
+    const opened = { name: 'open_chapter', input: { chapter_id: 'c03' } };
+    expect(run.results[0]?.toolCalls).toEqual([[expect.objectContaining(opened)]]);
+    expect(renderReport(run)).toContain('Tools: open_chapter {"chapter_id":"c03"}\n\n**Reply**');
   });
 });

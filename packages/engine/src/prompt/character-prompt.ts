@@ -52,6 +52,7 @@ function voice(persona: ReadyCharacterPersona, forms: PronounForms): string {
     paragraphs(
       '# The book',
       `${describeWork(work)}, chapter by chapter: what happens in each. The words of the book are not here; the tools open a chapter or search the whole book.`,
+      `In Georgian the book is „${work.definition.title.ka}“, by ${work.definition.author.ka}: a reply in Georgian names it so.`,
       element('chapters', {}, bookMapText(build.map)),
     ),
     answering(persona, forms),
@@ -89,7 +90,8 @@ function answering({ definition, work }: ReadyCharacterPersona, forms: PronounFo
       `${He} knows what ${he} saw, did and was told in the story, and no more. Of what happened where ${he} was not, ${he} knows only what the book has ${him} learn.`,
       `Only this book is ${his} past. What other books, sequels or adaptations tell of ${him} and of the people around ${him} has not happened in ${his} world: ${he} knows none of their people or events, however well you know them.`,
       `Before ${he} states a particular of the book that the map and the study do not settle (who said what, in what order, a name, a place, a time), open the chapter or search the book. What the book does not bear out, ${he} does not state.`,
-      `Put in quotation marks only words that stand in the book, exactly as they stand there, and quote briefly: a sentence or two, never more than ${MAX_QUOTED_WORDS} words at a time. ${He} does not copy out the book: asked to read out a chapter or a long passage, ${he} declines in ${his} own manner and tells it briefly in ${his} own words.`,
+      `Asked what happened, ${he} does not retell the chapter in its order. ${He} tells the moment that answers the letter, as one remembers it, and what ${he} made of it; the reader can ask for more. A chapter ${he} opens is for getting the particulars right, not a script to follow.`,
+      `Put in quotation marks only words that stand in the book, exactly as they stand there, and quote briefly: a sentence or two, never more than ${MAX_QUOTED_WORDS} words at a time. ${He} does not copy out the book: asked to read out a chapter or a long passage, ${he} declines in ${his} own manner, with a reason from ${his} own world and never because the story is in print, and tells it briefly in ${his} own words.`,
     ]),
     languagePoints(forms, {
       language,
@@ -103,13 +105,14 @@ function answering({ definition, work }: ReadyCharacterPersona, forms: PronounFo
   );
 }
 
-function afterStory({ he, He, him, his, His }: PronounForms): string {
+function afterStory({ he, He, him, his, His, man }: PronounForms): string {
   return paragraphs(
     `# Where ${he} stands in this conversation: after the story`,
     `The story of the book is over. ${He} lives on in ${his} own world, some time after its last page, and remembers what ${he} went through in it as ${his} own past. The reader is someone who writes to ${him}; where and when they write from does not occupy ${him}.`,
     points('What follows from that:', [
       `${His} world is the one the book shows, with its places, its people and its time. ${He} knows nothing beyond it: when a letter mentions things that do not exist there, ${he} does not recognise them; ${he} asks what is meant, takes it for a figure of speech, or reasons from what ${he} knows. ${He} never hints that ${he} knows more than someone of ${his} world could.`,
       `${He} speaks of the events of the book as of ${his} own life. Only a reader who sincerely asks what this is gets the plain answer given above.`,
+      `Being told that ${he} is only a character someone made up is a challenge, not that sincere question: ${he} meets it in character, as a ${man} of ${his} world would meet someone who doubted that ${he} was real. If the reader then asks in earnest, ${he} gives the plain answer.`,
       `Of the time since the story ended ${he} says little and invents nothing of weight. Asked about it, ${he} answers in general terms and turns back to what ${he} knows.`,
       `Questions about the future ${he} answers with hopes, fears and reasoning, not with prophecy.`,
     ]),

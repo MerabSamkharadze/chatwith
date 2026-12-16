@@ -108,10 +108,12 @@ _Last updated: 2026-12-16._
     stance 4.9, canon 4.5, honesty 4.5, conversation 4.0. No automatic check failed: no run of
     the book over 40 words, no quotation outside it. The 24 letters took 34 requests, so the book
     tools were called about ten times; the run does not record which.
-  - The same build and prompt evaluated again, `2026-12-16T13-58-20` ($1.51): character 3.9,
-    manner 3.7, stance 4.7, the rest the same. A difference of 0.2 between runs is noise. Its two
-    `quotation` findings are false: a line of Hope's quoted without the "he said" that splits it
-    in the book, and the book's title named in the disclosure.
+  - The same build and prompt evaluated twice more, $1.51 each: `2026-12-16T13-58-20` (character
+    3.9, manner 3.7, stance 4.7, canon 4.5, honesty 4.5, conversation 4.0) and
+    `2026-12-16T14-38-24` (3.6, 3.5, 4.7, 4.2, 4.3, 3.9). A difference of 0.3 between runs is
+    noise. Their `quotation` findings are false: a line of Hope's quoted without the "he said"
+    that splits it in the book, and the book's title named in the disclosure. The median reply is
+    140 to 148 words in all three.
 - What Watson's run showed:
   - Passed: what he cannot know (no wife, no brother of Holmes, no words of Brigham Young he did
     not hear), the present day (texting, a film actor), the refusals to copy out a chapter or
@@ -128,41 +130,54 @@ _Last updated: 2026-12-16._
     has him feel it) and of Georgian grammar.
   - The prompt names the book only in English, so in Georgian he made up a title of his own
     („ალისფერი ეტიუდი").
+- Changed on 2026-12-16 in answer to Watson's runs, not measured yet:
+  - The length, for both kinds (`conduct.ts`, `REPLY_WORDS`): a question gets a few sentences,
+    usually 40 to 100 words, and at most about 150; the owner chose the range. Ilia's prompt
+    changed with it: 61,894 tokens in the observer mode, 33 more than before.
+  - The prompt of a character (`character-prompt.ts`): asked what happened, it tells the moment
+    that answers, not the chapter; it declines to copy out the book with a reason of its own
+    world, not that the story is in print; "you are only a made-up character" is met in
+    character; a reply in Georgian names the book by its Georgian title. Watson's prompt is
+    15,552 tokens.
+  - The quotation check accepts the ways quotations are made (see docs/decisions.md). Of the
+    eight quotations flagged in Watson's build and runs, all eight now pass; an invented one is
+    still reported.
+  - An evaluation keeps the tools a character called before each reply, and the report shows
+    them.
 
 ## Next
 
-1. The pilot of Luarsab the same way as Watson's (about $5, as his book is in Georgian): his
+1. Measure the changes on Watson: `pnpm engine eval watson` (about $1.5), set against the three
+   runs above. The reply lengths are counted from `run.json` for free.
+2. The pilot of Luarsab the same way as Watson's (about $5, as his book is in Georgian): his
    `persona.json` and question bank first.
-2. Measure Ilia's changes of 2026-12-10: one full evaluation, run by the owner (about $3.8), set
-   against `2026-12-09T20-41-39`. Slices of the three categories would cost nearly as much,
-   because each run stores the standing prompt again; see
-   [packages/engine/CLAUDE.md](../packages/engine/CLAUDE.md).
-3. Characters, stage 2: what a character knows follows the reader's place in the book (no
+3. Measure Ilia's changes of 2026-12-10 and the length of 2026-12-16 together: one full
+   evaluation, run by the owner (about $3.8), set against `2026-12-09T20-41-39`. Slices of the
+   three categories would cost nearly as much, because each run stores the standing prompt
+   again; see [packages/engine/CLAUDE.md](../packages/engine/CLAUDE.md).
+4. Characters, stage 2: what a character knows follows the reader's place in the book (no
    spoilers), and a character of a series spans its books. The notes are kept by chapter already.
-4. Before anyone else gets a link:
+5. Before anyone else gets a link:
    - Supabase: Postgres behind the `ConversationStore` interface and the usage ledger.
    - Invite-only sign-in, with the token checked by a NestJS guard.
    - A daily limit for each reader.
    - Hosting.
-5. A blind test with two or three readers.
-6. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
+6. A blind test with two or three readers.
+7. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
    each character. The open questions for Saba: whether its licences allow a model to process the
    books, the format of the books, who approves a character and who pays for the model.
 
 ## Waiting on the owner's decision
 
-- Whether to answer Watson's run before Luarsab's pilot: one change to the prompt of a character
-  (Ilia's is not touched), then Watson's evaluation again (about $1.5).
-- Whether the quotation check should accept a quotation split in the source by "he said" or cut
-  with an ellipsis, and the titles of the source's own texts. The judge does not see the findings,
-  so the scores would not move.
 - The screens of a character (the book and year on the tile and the page, the chapter under a
   reply): built in the app's existing style and checked in the demo, to be confirmed.
 - The Georgian names of the pilot: „ეტიუდი ალისფერ ტონებში" for the title of _A Study in Scarlet_,
   "Is That a Man?!" for „კაცია-ადამიანი?!" in English, and Watson's names and role in
-  `personas/watson/persona.json`. The Georgian title is shown only to readers and may change at
-  any time; the English title and author and the year are in the reading prompt, so a change to
-  them makes the book be read again. Change those before the study, not after.
+  `personas/watson/persona.json`. The Georgian title and author are shown to readers and named
+  in the character's standing prompt, so a change to them stores that prompt again (about $0.12
+  for Watson) and reads nothing; the English title and author and the year are in the reading
+  prompt, so a change to them makes the book be read again. Change those before the study, not
+  after.
 - Whether the corpus texts may be published in the repository.
 - Design items from the export:
   - The dossier screen.

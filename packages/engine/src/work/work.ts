@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { sourceSchema } from '../corpus/document.js';
-import type { PassageSource } from '../corpus/quotations.js';
+import { quotationStandsIn, type PassageSource } from '../corpus/quotations.js';
 import { containsPassage, countWords, normalizeForMatching } from '../corpus/text.js';
 import { readJson } from '../files.js';
 import { localizedTextSchema } from '../persona/localized-text.js';
@@ -68,8 +68,23 @@ export class Work implements PassageSource {
 
   /** Whether these very words stand anywhere in the book. */
   hasPassage(passage: string): boolean {
+    return containsPassage(this.#matchingText(), passage);
+  }
+
+  /** Whether a quotation stands in one chapter of the book. */
+  hasQuotation(quotation: string): boolean {
+    return quotationStandsIn(this.#matchingText(), quotation);
+  }
+
+  /** The book's title in every language it has one. */
+  get titles(): string[] {
+    return Object.values(this.definition.title);
+  }
+
+  /** One line for each chapter, in the form used for matching. */
+  #matchingText(): string {
     this.#text ??= this.chapters.map((chapter) => normalizeForMatching(chapter.text)).join('\n');
-    return containsPassage(this.#text, passage);
+    return this.#text;
   }
 
   get wordCount(): number {

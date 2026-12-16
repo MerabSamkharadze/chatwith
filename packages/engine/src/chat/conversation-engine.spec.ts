@@ -211,7 +211,10 @@ describe('ConversationEngine with a character of a book', () => {
     expect(answered?.messages.slice(0, -1)).toEqual(asked?.messages);
     expect(answered?.system).toEqual(asked?.system);
     const [step] = traces[0]?.toolSteps ?? [];
-    expect(step?.results[0]).toMatchObject({ callId: 'call-1', failed: false });
+    expect(step?.results[0]).toMatchObject({
+      call: { id: 'call-1', name: 'open_chapter', input: { chapter_id: 'c03' } },
+      failed: false,
+    });
     expect(step?.results[0]?.content).toContain(ELENE_SAYS);
   });
 

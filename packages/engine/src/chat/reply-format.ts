@@ -7,10 +7,11 @@ import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
 import type { Work } from '../work/work.js';
 
 /**
- * Length of a reply, in words: a greeting or a small question gets at most `short`, an ordinary
- * letter up to `usual`. Only a question that deserves it gets more.
+ * Length of a reply, in words: a question is usually answered in `fewest` to `usual`, as a
+ * person writes back in a conversation; only a long letter or a question that cannot be
+ * answered shortly gets more, up to about `most`.
  */
-export const REPLY_WORDS = { short: 50, usual: 180 } as const;
+export const REPLY_WORDS = { fewest: 40, usual: 100, most: 150 } as const;
 
 /**
  * The longest run of a book's own words a reply may carry, in words: a character quotes

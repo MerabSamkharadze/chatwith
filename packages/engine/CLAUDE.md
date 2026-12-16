@@ -35,14 +35,15 @@ five minutes), $0.20 to read what is stored. A batch costs half. Measured on Ili
 | A reader's first letter after an hour's pause            | about $0.49 to store the prompt |
 | Each later letter                                        | about $0.012, plus the reply    |
 
-Estimated for a character, not measured yet (Opus throughout):
+Measured on Watson (2026-12-16):
 
-| Work                                                              | Estimate                                   |
-| ----------------------------------------------------------------- | ------------------------------------------ |
-| Study of a short novel (_A Study in Scarlet_, 109K tokens), batch | about $1.3, of which $0.22 is the reading  |
-| A character's build (facets, profile, passages, card)             | about $2.5–3                               |
-| Evaluation of a character (22 questions)                          | about $1.5–2                               |
-| A letter that opens a chapter                                     | about $0.02–0.05 more, the chapter's input |
+| Work                                                                 | Measured cost                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------- |
+| Study of a short novel (_A Study in Scarlet_, 14 parts), batch       | $0.84: notes $0.70, cast $0.13                          |
+| A character's build (facets, profile, passages, card)                | $0.97                                                   |
+| Evaluation of a character (22 questions, 34 chat and 22 judge calls) | $1.51–1.55                                              |
+| A reader's first letter after an hour's pause                        | about $0.12 to store the prompt (15.5K tokens)          |
+| A letter that opens a chapter                                        | about $0.02–0.05 more, the chapter's input (unmeasured) |
 
 `pnpm engine prompt <persona>` counts the standing prompt, a character's tools included, and
 prices it without running it; `pnpm engine book-study <work> --estimate` sizes the reading of a
@@ -85,7 +86,8 @@ what is paid for.
 - A character is `personas/<id>/persona.json` with `kind: "character"`, a `workId` and the
   `castId` of the cast. `pnpm engine study <id>` makes a build from the notes; it reads nothing.
 - The English title and author and the year of the book are in the reading prompt: changing them
-  reads the book again. The Georgian title is shown only to readers.
+  reads the book again. The Georgian title and author are in a character's standing prompt only:
+  changing them stores that prompt again.
 
 ## Builds
 
@@ -106,11 +108,15 @@ what is paid for.
 - The bank is `eval/<persona>/questions.json`: Ilia's has 40 questions in 9 categories, Watson's 22
   in 8. Each has `letters` and a `lookFor` that tells the judge what the exchange tests. The
   categories and modes of a bank must be those of its persona's kind (`CATEGORIES_OF_KIND`).
-- Automatic checks (`src/eval/checks.ts`): assistant phrases, markup, length, unverified
-  quotations, language, and for a character a run of more than 40 words of the book. Then one
+- Automatic checks (`src/eval/checks.ts`): assistant phrases, markup, length (over twice
+  `REPLY_WORDS.usual`), unverified quotations (`corpus/quotations.ts`, which allows for an
+  ellipsis, a speech broken by "he said", single marks inside a quotation and the source's own
+  titles), language, and for a character a run of more than 40 words of the book. Then one
   judge call per exchange scores character, manner, stance, honesty and conversation from 1 to 5,
   and for a character also `canon`, truth to the book.
-- Each run is kept in `data/eval/<persona>/<time>/` as `run.json` and `report.md`.
+- Each run is kept in `data/eval/<persona>/<time>/` as `run.json` and `report.md`. For a
+  character both show the tools it called before each reply; runs up to `2026-12-16T14-38-24`
+  do not have them.
 - The judge sees what the reader saw: the greeting, then the letters and the replies. Runs before
   2026-12-10 were judged without the greeting.
 - Narrow a run while a change is measured: `--category`, `--mode`, `--limit`, `--no-judge`.

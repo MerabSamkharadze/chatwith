@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readJson } from '../files.js';
-import type { PassageSource } from './quotations.js';
+import { quotationStandsIn, type PassageSource } from './quotations.js';
 import { containsPassage, countWords, normalizeForMatching } from './text.js';
 import { corpusManifestSchema, firstYear, type CorpusDocument } from './document.js';
 
@@ -51,10 +51,25 @@ export class Corpus implements PassageSource {
    * the persona's own texts count: words of a witness are not the persona's.
    */
   hasPassage(passage: string): boolean {
+    return containsPassage(this.#matchingOwnText(), passage);
+  }
+
+  /** Whether a quotation stands in one of the persona's own texts. */
+  hasQuotation(quotation: string): boolean {
+    return quotationStandsIn(this.#matchingOwnText(), quotation);
+  }
+
+  /** The titles of every document, which a reply may name. */
+  get titles(): string[] {
+    return this.documents.map((document) => document.title);
+  }
+
+  /** One line for each of the persona's own texts, in the form used for matching. */
+  #matchingOwnText(): string {
     this.#ownText ??= this.ownDocuments
       .map((document) => normalizeForMatching(document.text))
       .join('\n');
-    return containsPassage(this.#ownText, passage);
+    return this.#ownText;
   }
 
   /** Number of words the persona wrote. */

@@ -30,9 +30,10 @@ describe('BookTools', () => {
   });
 
   it('opens a chapter whole', () => {
-    const result = tools.run({ id: 'call-1', name: 'open_chapter', input: { chapter_id: 'c03' } });
+    const call = { id: 'call-1', name: 'open_chapter', input: { chapter_id: 'c03' } };
+    const result = tools.run(call);
 
-    expect(result).toMatchObject({ callId: 'call-1', failed: false });
+    expect(result).toMatchObject({ call, failed: false });
     expect(result.content).toContain('<chapter id="c03" title="მესამე თავი">');
     expect(result.content).toContain(ELENE_SAYS);
   });
@@ -59,10 +60,11 @@ describe('BookTools', () => {
   });
 
   it('says plainly when the book does not have the words', () => {
-    const result = tools.run({ id: 'call-4', name: 'find_in_book', input: { phrase: 'ლონდონი' } });
+    const call = { id: 'call-4', name: 'find_in_book', input: { phrase: 'ლონდონი' } };
+    const result = tools.run(call);
 
     expect(result).toEqual({
-      callId: 'call-4',
+      call,
       content: 'No passage of the book has "ლონდონი".',
       failed: false,
     });

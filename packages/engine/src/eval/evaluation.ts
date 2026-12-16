@@ -1,8 +1,10 @@
 import type { ChatFailureReason } from '@marginalia/contract';
 import { ConversationEngine, greetingOf } from '../chat/conversation-engine.js';
+import type { ReplyTrace } from '../chat/conversation-record.js';
 import { mapWithLimit } from '../concurrency.js';
 import { ModelError } from '../model/model-error.js';
 import { complete, readStructured, type ModelGateway } from '../model/model-gateway.js';
+import type { ToolCall } from '../model/model-request.js';
 import { EVALUATION_CONVERSATION } from '../model/model-settings.js';
 import { MAX_QUOTED_WORDS } from '../chat/reply-format.js';
 import type { ReadyPersonaSnapshot } from '../persona/persona-library.js';
@@ -27,6 +29,8 @@ export interface ExchangeResult {
   greeting: string;
   /** The persona's replies, one per letter that was answered. */
   replies: string[];
+  /** For each reply, the calls of the book's tools made before it was written, in order. */
+  toolCalls: ToolCall[][];
   /** Why the exchange stopped before its last letter, if it did. */
   failure: ChatFailureReason | null;
   findings: Finding[];
@@ -92,7 +96,7 @@ export class Evaluation {
   }
 
   async #exchange(question: Question, { assess }: EvaluationOptions): Promise<ExchangeResult> {
-    const { greeting, replies, failure } = await this.#converse(question);
+    const { greeting, replies, toolCalls, failure } = await this.#converse(question);
     const findings = replies.flatMap((reply, index) =>
       checkReply(
         { reply, letters: question.letters.slice(0, index + 1) },
@@ -101,25 +105,27 @@ export class Evaluation {
     );
     const assessment =
       assess && replies.length > 0 ? await this.#assess({ question, greeting, replies }) : null;
-    return { question, greeting, replies, failure, findings, assessment };
+    return { question, greeting, replies, toolCalls, failure, findings, assessment };
   }
 
   async #converse(
     question: Question,
-  ): Promise<Pick<ExchangeResult, 'greeting' | 'replies' | 'failure'>> {
+  ): Promise<Pick<ExchangeResult, 'greeting' | 'replies' | 'toolCalls' | 'failure'>> {
     let record = this.#conversations.open(this.persona, question.mode, question.language);
     const greeting = greetingOf(record.conversation).text;
     const replies: string[] = [];
+    const toolCalls: ToolCall[][] = [];
     for (const letter of question.letters) {
       for await (const event of this.#conversations.reply(this.persona, record, letter)) {
-        if (event.type === 'failed') return { greeting, replies, failure: event.reason };
+        if (event.type === 'failed') return { greeting, replies, toolCalls, failure: event.reason };
         if (event.type === 'completed') {
           record = event.record;
           replies.push(event.personaMessage.text);
+          toolCalls.push(callsOf(record.traces.at(-1)));
         }
       }
     }
-    return { greeting, replies, failure: null };
+    return { greeting, replies, toolCalls, failure: null };
   }
 
   async #assess(exchange: Exchange): Promise<Assessment | null> {
@@ -134,6 +140,11 @@ export class Evaluation {
       throw error;
     }
   }
+}
+
+/** The calls of tools behind a reply, in the order they were made. */
+function callsOf(trace: ReplyTrace | undefined): ToolCall[] {
+  return (trace?.toolSteps ?? []).flatMap((step) => step.results.map((result) => result.call));
 }
 
 /**

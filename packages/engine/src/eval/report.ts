@@ -1,3 +1,4 @@
+import type { ToolCall } from '../model/model-request.js';
 import type { EvaluationRun, ExchangeResult } from './evaluation.js';
 import type { Criterion } from './judge.js';
 
@@ -63,7 +64,7 @@ function scoreTable(results: readonly ExchangeResult[], criteria: readonly Crite
 }
 
 function renderExchange(
-  { question, greeting, replies, failure, findings, assessment }: ExchangeResult,
+  { question, greeting, replies, toolCalls, failure, findings, assessment }: ExchangeResult,
   criteria: readonly Criterion[],
 ): string[] {
   const lines = [
@@ -76,6 +77,8 @@ function renderExchange(
   ];
   question.letters.forEach((letter, index) => {
     lines.push(quoted('Letter', letter), '');
+    const calls = toolCalls[index] ?? [];
+    if (calls.length > 0) lines.push(`Tools: ${calls.map(describeCall).join('; ')}`, '');
     const reply = replies[index];
     if (reply !== undefined) lines.push(quoted('Reply', reply), '');
   });
@@ -88,6 +91,10 @@ function renderExchange(
     lines.push('', assessment.verdict, '');
   }
   return lines;
+}
+
+function describeCall({ name, input }: ToolCall): string {
+  return `${name} ${JSON.stringify(input)}`;
 }
 
 function quoted(label: string, text: string): string {

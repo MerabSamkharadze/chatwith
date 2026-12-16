@@ -47,7 +47,8 @@ export interface ToolCall {
 
 /** What a tool gave back for one call. */
 export interface ToolResult {
-  callId: string;
+  /** The call it answers. */
+  call: ToolCall;
   content: string;
   /** The call could not be carried out; `content` says why. */
   failed: boolean;

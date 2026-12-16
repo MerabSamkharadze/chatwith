@@ -65,7 +65,7 @@ export class BookTools {
       const input = this.#openInput.safeParse(call.input);
       if (!input.success) return failed(call, z.prettifyError(input.error));
       const { id, title, text } = this.work.get(input.data.chapter_id);
-      return { callId: call.id, content: element('chapter', { id, title }, text), failed: false };
+      return { call, content: element('chapter', { id, title }, text), failed: false };
     }
     if (call.name === 'find_in_book') {
       const input = FIND_INPUT.safeParse(call.input);
@@ -83,14 +83,14 @@ export class BookTools {
       return at < 0 ? [] : [excerpt(paragraph, wordsBefore(paragraph.matching, at), needle)];
     });
     if (found.length === 0) {
-      return { callId: call.id, content: `No passage of the book has "${phrase}".`, failed: false };
+      return { call, content: `No passage of the book has "${phrase}".`, failed: false };
     }
     const shown = found.slice(0, MAX_FINDINGS);
     const count =
       found.length > shown.length
         ? `"${phrase}" stands in ${found.length} passages; the first ${shown.length} follow.`
         : `"${phrase}" stands in ${found.length} ${found.length === 1 ? 'passage' : 'passages'}.`;
-    return { callId: call.id, content: paragraphs(count, ...shown), failed: false };
+    return { call, content: paragraphs(count, ...shown), failed: false };
   }
 
   #searchable(): SearchableParagraph[] {
@@ -110,7 +110,7 @@ export function bookToolsOf(persona: ReadyPersonaSnapshot): BookTools | null {
 }
 
 function failed(call: ToolCall, reason: string): ToolResult {
-  return { callId: call.id, content: reason, failed: true };
+  return { call, content: reason, failed: true };
 }
 
 function matchingForm(text: string): string {

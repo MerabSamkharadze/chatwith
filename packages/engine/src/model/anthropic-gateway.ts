@@ -186,7 +186,7 @@ function toMessageParams(message: ModelMessage): MessageParam[] {
       role: 'user',
       content: results.map((result) => ({
         type: 'tool_result' as const,
-        tool_use_id: result.callId,
+        tool_use_id: result.call.id,
         content: result.content,
         ...(result.failed && { is_error: true }),
       })),
