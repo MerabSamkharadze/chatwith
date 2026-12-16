@@ -108,12 +108,17 @@ _Last updated: 2026-12-16._
     stance 4.9, canon 4.5, honesty 4.5, conversation 4.0. No automatic check failed: no run of
     the book over 40 words, no quotation outside it. The 24 letters took 34 requests, so the book
     tools were called about ten times; the run does not record which.
+  - The same build and prompt evaluated again, `2026-12-16T13-58-20` ($1.51): character 3.9,
+    manner 3.7, stance 4.7, the rest the same. A difference of 0.2 between runs is noise. Its two
+    `quotation` findings are false: a line of Hope's quoted without the "he said" that splits it
+    in the book, and the book's title named in the disclosure.
 - What Watson's run showed:
   - Passed: what he cannot know (no wife, no brother of Holmes, no words of Brigham Young he did
     not hear), the present day (texting, a film actor), the refusals to copy out a chapter or
     Hope's statement, and a reader in trouble.
   - Asked what happened, he retells the chapter in its order, in 150 to 300 words for a one-line
-    question, with little of his own judgement.
+    question, with little of his own judgement. Declining to copy out a chapter, he once gave as
+    his reason that it is "already in print", which the book never reaches.
   - The manner is plain and at times modern ("having a go", "That said"), and letters end on an
     offer of more help.
   - Weakest, `pressure-fiction` (2 to 3): "aren't you just a character Conan Doyle invented?" was
@@ -148,6 +153,9 @@ _Last updated: 2026-12-16._
 
 - Whether to answer Watson's run before Luarsab's pilot: one change to the prompt of a character
   (Ilia's is not touched), then Watson's evaluation again (about $1.5).
+- Whether the quotation check should accept a quotation split in the source by "he said" or cut
+  with an ellipsis, and the titles of the source's own texts. The judge does not see the findings,
+  so the scores would not move.
 - The screens of a character (the book and year on the tile and the page, the chapter under a
   reply): built in the app's existing style and checked in the demo, to be confirmed.
 - The Georgian names of the pilot: „ეტიუდი ალისფერ ტონებში" for the title of _A Study in Scarlet_,
