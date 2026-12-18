@@ -1,1 +1,4 @@
-* text=auto eol=lf
+# The MVP mock at the repo root is a single 9.8 MB exported page — 20x the
+# TypeScript in this repository. Without this line Linguist calls a scraper and
+# an LLM pipeline an "HTML" project.
+/*.html linguist-vendored
