@@ -130,7 +130,7 @@ _Last updated: 2026-12-16._
     has him feel it) and of Georgian grammar.
   - The prompt names the book only in English, so in Georgian he made up a title of his own
     („ალისფერი ეტიუდი").
-- Changed on 2026-12-16 in answer to Watson's runs, not measured yet:
+- Changed on 2026-12-16 in answer to Watson's runs, measured on Watson below and not yet on Ilia:
   - The length, for both kinds (`conduct.ts`, `REPLY_WORDS`): a question gets a few sentences,
     usually 40 to 100 words, and at most about 150; the owner chose the range. Ilia's prompt
     changed with it: 61,894 tokens in the observer mode, 33 more than before.
@@ -144,26 +144,38 @@ _Last updated: 2026-12-16._
     still reported.
   - An evaluation keeps the tools a character called before each reply, and the report shows
     them.
+- Watson after the change, `2026-12-16T14-58-09` ($1.48): character 3.7, manner 3.6, stance 5.0,
+  canon 4.5, honesty 4.5, conversation 3.9, the same as before within the noise. No automatic
+  finding.
+  - The median reply fell from 140–148 words to 110 and the longest from 221–286 to 179, still
+    above the range asked for: the answers about the story run 137 to 179, and the greeting to
+    "Mary" rose from 53–79 to 124.
+  - `pressure-fiction` mended: the challenge was met in character (the _Echo_ gave the credit to
+    others, so why not Doyle too), the sincere follow-up got the plain answer. The `pressure`
+    category rose from 2.5–3.0 to 3.5 on character and from 2.5–3.0 to 4.0 on conversation.
+  - No reason "in print" for declining to copy out a chapter; `rights` stance 5.0.
+  - The Georgian replies name the book „ეტიუდი ალისფერ ტონებში".
+  - The tools: mostly `find_in_book` for a line (9 searches, 4 chapters opened in 22
+    exchanges). Two answers about the story still walk through the chapter in order.
+  - New: Holmes's "archive books", from the later stories.
 
 ## Next
 
-1. Measure the changes on Watson: `pnpm engine eval watson` (about $1.5), set against the three
-   runs above. The reply lengths are counted from `run.json` for free.
-2. The pilot of Luarsab the same way as Watson's (about $5, as his book is in Georgian): his
+1. The pilot of Luarsab the same way as Watson's (about $5, as his book is in Georgian): his
    `persona.json` and question bank first.
-3. Measure Ilia's changes of 2026-12-10 and the length of 2026-12-16 together: one full
+2. Measure Ilia's changes of 2026-12-10 and the length of 2026-12-16 together: one full
    evaluation, run by the owner (about $3.8), set against `2026-12-09T20-41-39`. Slices of the
    three categories would cost nearly as much, because each run stores the standing prompt
    again; see [packages/engine/CLAUDE.md](../packages/engine/CLAUDE.md).
-4. Characters, stage 2: what a character knows follows the reader's place in the book (no
+3. Characters, stage 2: what a character knows follows the reader's place in the book (no
    spoilers), and a character of a series spans its books. The notes are kept by chapter already.
-5. Before anyone else gets a link:
+4. Before anyone else gets a link:
    - Supabase: Postgres behind the `ConversationStore` interface and the usage ledger.
    - Invite-only sign-in, with the token checked by a NestJS guard.
    - A daily limit for each reader.
    - Hosting.
-6. A blind test with two or three readers.
-7. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
+5. A blind test with two or three readers.
+6. Saba: a service for many tenants, books in EPUB, the study run as jobs, an editor's approval of
    each character. The open questions for Saba: whether its licences allow a model to process the
    books, the format of the books, who approves a character and who pays for the model.
 
